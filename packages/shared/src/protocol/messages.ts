@@ -58,11 +58,11 @@ export const createRoomOptionsSchema = z
     bots: botChoiceSchema.default({}),
   })
   .refine(({ mode, bots }) => mode === 'solo' || bots.partner === undefined, {
-    message: 'Solo hay compañero bot en el modo solo',
+    error: 'Solo hay compañero bot en el modo solo',
     path: ['bots', 'partner'],
   })
   .refine(({ mode, bots }) => mode !== '2v2' || bots.rivals === undefined, {
-    message: 'En 2 contra 2 no hay bots',
+    error: 'En 2 contra 2 no hay bots',
     path: ['bots', 'rivals'],
   });
 export type CreateRoomOptions = z.output<typeof createRoomOptionsSchema>;
