@@ -16,8 +16,8 @@ manda Penpot y se corrige el espejo.
 
 | Página | Contenido |
 |---|---|
-| Componentes | `Carta` (Pinta × Tamaño: M 80×124, L 92×142), `Reverso` (M 80×124, S 50×77, XS 32×50), `Botón` (Principal, Secundario, Órdago × Tamaño: L, M con icono), `Selector de cantidad`, `Canto`, `Etiqueta Mano`, `Placa` (Normal, Turno × Móvil, Escritorio), `Placa lateral` (Normal, Turno) e iconos `icon/*` (jugar, partidas, clasificacion, aprender, perfil, ajustes, sonido, abandonar, bot, menu) |
-| Pantallas | `Mesa — Móvil (390)`, `Mesa — Escritorio (1440)` y siguientes |
+| Componentes | `Carta` (Pinta × Tamaño: M 80×124, L 92×142), `Reverso` (M 80×124, S 50×77, XS 32×50), `Botón` (Principal, Secundario, Órdago × Tamaño: L, M con icono), `Selector de cantidad`, `Canto`, `Etiqueta Mano`, `Placa` (Normal, Turno × Móvil, Escritorio), `Placa lateral` (Normal, Turno), `Tarjeta de bot` (Normal, Elegida, En la mesa), `Opción de bot` (Normal, Elegida), `Hueco de personaje` (Normal, Eligiendo) e iconos `icon/*` (jugar, partidas, clasificacion, aprender, perfil, ajustes, sonido, abandonar, bot, menu, azar) |
+| Pantallas | `Mesa — Móvil (390)`, `Mesa — Escritorio (1440)`, `Contra bots — Escritorio (1440)` y siguientes |
 
 ## Correcciones de contraste
 
@@ -52,7 +52,7 @@ pantalla con el MCP de Penpot (CLAUDE.md §15).
 | Inicio | Figma | Primera versión. Rehacer en Penpot antes de H5 |
 | Jugar (pestaña Clasificatoria) | Figma | Primera versión. Rehacer en Penpot antes de H5 |
 | Buscando partida | Figma | Primera versión. Rehacer en Penpot antes de H7 |
-| Contra bots (selector de personajes) | Figma | Hecha. Pendiente: las barras vacías de estilo casi no se ven en la tarjeta seleccionada (usar `border.subtle`). Rehacer en Penpot antes de H4 |
+| Contra bots (selector de personajes) | **Penpot** | Escritorio rehecho y aprobado por Antonio (30/11/2026). Título «Elige compañero y rivales». Se elige un hueco del panel (borde oro, «Eligiendo…») y se toca un personaje; los que ya están en la mesa salen atenuados con su papel. Bot neutro y «Al azar» como filas compactas (D22). En la tarjeta elegida las barras vacías van en `bg.app`. Barras = rasgos de `packages/bots/src/personas.ts` redondeados hacia arriba a 5 (Faroles = `bluffRate`, Envites = `aggression`, Órdagos = `ordagoPropensity`). Falta la versión móvil |
 | Resultado (+/− ELO) | Figma | Sin revisión visual. Rehacer en Penpot antes de H7 |
 | Momentos de la mesa (fin de mano y recuento, fin de partida, pausa, bot sustituyendo, reacciones) | — | Pendiente (H4) |
 | Partidas en curso (lobby) | — | Pendiente |
