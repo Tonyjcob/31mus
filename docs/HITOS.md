@@ -216,6 +216,7 @@ numérico, borde y reloj de turno (D25), chat y reacciones flotantes, y revelado
 Sonidos CC0 (barajar, repartir, turno; D26) y botón de silencio. Tema oscuro según Penpot,
 con las cartas propias de Penpot (D24). Selector de personajes de bot para el modo solo. Solo está activa
 la entrada Jugar → Contra bots (D27).
+Diseño en `docs/adr/ADR-0006-cliente-web.md` (aceptado el 30/11/2026).
 
 **DoD**
 - Modo **solo** jugable de principio a fin en escritorio y en móvil.

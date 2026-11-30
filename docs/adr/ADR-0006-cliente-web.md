@@ -1,6 +1,6 @@
 # ADR-0006 · Diseño del cliente web (`apps/web`, H4)
 
-- **Estado:** propuesto
+- **Estado:** aceptado (Antonio, 30/11/2026)
 - **Fecha:** 30/11/2026
 - **Hito:** H4 · Mesa jugable
 - **Decide:** Antonio
