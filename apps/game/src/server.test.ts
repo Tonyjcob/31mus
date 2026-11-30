@@ -1,3 +1,4 @@
+import { PERSONAS_PATH, personasResponseSchema } from '@31mus/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { devIdentityVerifier } from './identity/dev-identity.js';
@@ -32,6 +33,16 @@ describe('servidor game', () => {
   it('ignora la query string en /health', async () => {
     const res = await fetch(`${baseUrl}/health?probe=1`);
     expect(res.status).toBe(200);
+  });
+
+  it('sirve el catálogo de personajes en /personas, con CORS para la web', async () => {
+    const res = await fetch(`${baseUrl}${PERSONAS_PATH}`, {
+      headers: { origin: 'http://localhost:5173' },
+    });
+    expect(res.status).toBe(200);
+    expect(res.headers.get('access-control-allow-origin')).toBeTruthy();
+    const body = personasResponseSchema.parse(await res.json());
+    expect(body.personas).toHaveLength(5);
   });
 
   it('devuelve 404 en rutas desconocidas', async () => {

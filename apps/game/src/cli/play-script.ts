@@ -18,6 +18,7 @@ import { cryptoRng } from '../infra/rng.js';
 import { FileMatchLogStore } from '../match-log/file-store.js';
 import { createGameServer } from '../server.js';
 import { CliRoom, scriptArgs } from './cli-room.js';
+import { FAST_TIMING } from './fast-timing.js';
 
 const { values } = parseArgs({
   args: scriptArgs(),
@@ -31,15 +32,6 @@ const { values } = parseArgs({
 
 /** Puerto del servidor propio: junto al de desarrollo, sin chocar con él. */
 const SCRIPT_PORT = DEFAULT_GAME_PORT + 1;
-/** Tiempos cortos para que la partida dure segundos (el flujo es el mismo de producción). */
-const FAST_TIMING = {
-  turnMs: 5_000,
-  botDelayMinMs: 1,
-  botDelayMaxMs: 5,
-  handPauseMs: 20,
-  emptyRoomMs: 5_000,
-  finishedLingerMs: 200,
-};
 
 const matchLog = new FileMatchLogStore(
   fileURLToPath(new URL('../../.data/match-logs/', import.meta.url)),

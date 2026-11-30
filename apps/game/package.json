@@ -10,6 +10,7 @@
     "start": "node --env-file-if-exists=../../.env dist/main.js",
     "play": "tsx --env-file-if-exists=../../.env src/cli/play.ts",
     "play:script": "tsx --env-file-if-exists=../../.env src/cli/play-script.ts",
+    "serve:test": "tsx src/cli/serve-test.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint . --max-warnings=0",
     "test": "vitest run --coverage"

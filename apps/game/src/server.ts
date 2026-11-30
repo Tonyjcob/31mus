@@ -1,6 +1,6 @@
-// Servidor de juego: Colyseus con la sala de mus y `/health` (ADR-0004). Sustituye al `node:http`
-// provisional de H0.
-import { MUS_ROOM_NAME } from '@31mus/shared';
+// Servidor de juego: Colyseus con la sala de mus, `/health` (ADR-0004) y el catálogo de personajes
+// para el selector Contra bots (ADR-0006 §4). Colyseus añade las cabeceras CORS a todas las rutas.
+import { MUS_ROOM_NAME, PERSONAS_PATH } from '@31mus/shared';
 import {
   createEndpoint,
   createRouter,
@@ -10,6 +10,7 @@ import {
 } from '@colyseus/core';
 import { WebSocketTransport } from '@colyseus/ws-transport';
 
+import { personasResponse } from './personas/catalog.js';
 import { musRoomWith, type MusRoomDeps } from './rooms/mus-room.js';
 
 const SERVICE = 'game';
@@ -25,9 +26,13 @@ export function createGameServer(options: GameServerOptions): Server {
   const health = createEndpoint('/health', { method: ['GET', 'HEAD'] }, (ctx) =>
     Promise.resolve(ctx.json({ status: 'ok', service: SERVICE })),
   );
+  const catalog = personasResponse();
+  const personas = createEndpoint(PERSONAS_PATH, { method: 'GET' }, (ctx) =>
+    Promise.resolve(ctx.json(catalog)),
+  );
   return defineServer({
     rooms: { [MUS_ROOM_NAME]: defineRoom(musRoomWith(options)) },
-    routes: createRouter({ health }),
+    routes: createRouter({ health, personas }),
     transport: new WebSocketTransport(),
     logger: options.logger,
     greet: false,
