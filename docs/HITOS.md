@@ -20,7 +20,7 @@ oficiales** (FEM y La Federación; Las40 como referencia online), no costumbres 
 | D5 | Ranking | Modelo PokerArena: **solo la cola clasificatoria 2 vs 2 mueve el ELO**; las salas son casuales. ELO individual, inicial 1200, K=32 (K=40 en las 20 primeras), sobre la media de la pareja rival. Temporadas mensuales con clasificación e insignias (20/11/2026) |
 | D6 | Invitados | Pueden jugar salas casuales (públicas, privadas y contra bots). **No** pueden entrar en la clasificatoria |
 | D7 | Reconexión | El jugador puede recuperar su asiento durante toda la partida; mientras tanto juega un bot |
-| D8 | Estética | Interfaz **oscura** al estilo de usabilidad de Chess.com / Gambit, con identidad propia. Fuente de verdad: archivo de Figma de 31mus (20/11/2026) |
+| D8 | Estética | Interfaz **oscura** al estilo de usabilidad de Chess.com / Gambit, con identidad propia. Fuente de verdad: archivo de Figma de 31mus (20/11/2026); desde el 30/11/2026, Penpot (D23) |
 | D9 | Bots | Bots **con personaje** (nombre, avatar y estilo), todos de dificultad media (20/11/2026) |
 | D10 | Rebarajado de descartes | Se reparte lo que quede del mazo y después se barajan **todos** los descartes, también los de esa ronda. Durante la decisión de mus, si el mazo tiene **menos de 16 cartas**, se avisa a toda la mesa ("puede que se barajen los descartes"); el aviso desaparece al rebarajar o al cortar |
 | D11 | Fase de mus | Secuencial: mano → 2.º → 3.º → postre; cada uno dice "mus" o "corto" y **cualquiera puede cortar** (FEM V.4). Tras cortar, la grande empieza **siempre por la mano**. Atajo de UI "Corto y envido" solo para la mano |
@@ -35,6 +35,7 @@ oficiales** (FEM y La Federación; Las40 como referencia online), no costumbres 
 | D20 | Sala sin humanos conectados | La partida se pausa; si nadie vuelve en 10 min, se cierra y se guarda como abandonada. Con al menos un humano, los bots juegan por los ausentes (D7) |
 | D21 | Chat, reacciones y salas privadas | Reacciones 👏 😂 😮 😡 🔥 👍 👎 🤔; chat 5 mensajes / 10 s; reacciones 3 / 5 s; código de 6 caracteres sin 0/O/1/I/L; 5 intentos fallidos por minuto |
 | D22 | Personajes sorteados | Los bots que no se eligen se sortean solo entre los 4 personajes con nombre. El neutro («Bot») se puede elegir, pero no sale por sorteo: es el que sustituye a quien se va (D7) |
+| D23 | Herramienta de diseño | **Penpot** sustituye a Figma como fuente de verdad visual (ADR-0005). Figma queda congelado hasta rehacer sus pantallas en Penpot. Claude puede escribir en el archivo de Penpot cuando Antonio lo pide; Antonio aprueba cada pantalla (30/11/2026) |
 
 ---
 
@@ -201,13 +202,14 @@ Diseño en `docs/adr/ADR-0004-servidor-de-juego.md` (aceptado el 24/11/2026).
 - Sigue pendiente comprobar contra humanos lo poco que quieren los bots (deuda de H2): pasa a H5.
 
 ### ⬜ H4 · Mesa jugable (`apps/web`, parte 1)
-**Requisito previo:** pantallas de mesa (escritorio y móvil) aprobadas por Antonio en Figma.
-Primero: volcar las variables de Figma a `packages/design-tokens`. Implementar con `figma:figma-design-to-code`.
+**Requisito previo:** pantallas de mesa (escritorio y móvil) y selector de bots aprobados por Antonio en Penpot
+(D23). Primero: volcar los tokens de Penpot (`31mus/Oscuro`) a `packages/design-tokens`. Leer cada pantalla
+con el MCP de Penpot (CLAUDE.md §15).
 
 Mesa cenital responsive: mano propia, compañero y rivales, fases y lances. Panel de acciones
 alimentado por `legalActions`, envites con bocadillo y panel central, amarracos con marcador
 numérico, anillo de turno, chat y reacciones flotantes, y revelado y recuento al final de la mano.
-Sonidos (barajar, repartir, turno) y botón de silencio. Tema oscuro según Figma,
+Sonidos (barajar, repartir, turno) y botón de silencio. Tema oscuro según Penpot,
 y la baraja libre ya integrada con su licencia verificada. Selector de personajes de bot para el modo solo.
 
 **DoD**
@@ -215,7 +217,7 @@ y la baraja libre ya integrada con su licencia verificada. Selector de personaje
 - Navegable con el teclado, con anuncios `aria-live` y `prefers-reduced-motion` respetado.
 
 ### ⬜ H5 · Lobby, salas y espectador (`apps/web`, parte 2)
-**Requisito previo:** pantallas de inicio, Jugar y lobby aprobadas en Figma.
+**Requisito previo:** pantallas de inicio, Jugar y lobby aprobadas en Penpot.
 
 Portada, lobby con el listado de partidas en curso (pública o privada con candado, modo, asientos y
 número de espectadores), creación de salas (modo y visibilidad), unirse con código, sala de espera
@@ -241,7 +243,7 @@ nunca bots), pantallas **Jugar → Buscando partida → Mesa → Resultado (+/�
 ELO según D5, XP por partida, **temporadas** mensuales (clasificación, cierre, compresión de ELO, insignias por
 posición), página de clasificación de temporada y perfil con estadísticas, gráfico de ELO e historial.
 Modelos `Season`, `SeasonStanding`, `Badge`, `UserBadge`, `Cosmetic` y `UserCosmetic` creados.
-**Requisito previo:** pantallas de clasificatoria, resultado, clasificación y perfil aprobadas en Figma.
+**Requisito previo:** pantallas de clasificatoria, resultado, clasificación y perfil aprobadas en Penpot.
 
 **DoD**
 - Tests del emparejador (relojes simulados), del cálculo de ELO, XP y del cierre de temporada.
@@ -278,7 +280,7 @@ guía de despliegue en una VM gratuita de Oracle Cloud, backups de Postgres y he
 ## FASE 2 — Estética (después de cerrar la Fase 1)
 
 ### ⬜ E1 · Pulido visual
-Revisión pantalla a pantalla contra Figma: estados, micro-detalles, iconografía final, logo de Antonio.
+Revisión pantalla a pantalla contra Penpot: estados, micro-detalles, iconografía final, logo de Antonio.
 
 ### ⬜ E2 · Avatares de los bots
 Ilustraciones definitivas de cada personaje de bot, en el mismo estilo que el creador de avatares.

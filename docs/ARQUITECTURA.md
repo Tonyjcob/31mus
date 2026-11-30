@@ -26,7 +26,7 @@
 | `packages/engine` | Reglas del mus, puras y deterministas | Completo (H1, §7) |
 | `packages/bots` | IA de bots y personajes | Completo (H2, §8) |
 | `packages/shared` | Constantes, esquemas Zod, mensajes cliente↔servidor | Constantes, `parseEnv` y protocolo de `game` (H3, §9) |
-| `packages/design-tokens` | Tokens volcados de Figma | Vacío (H4) |
+| `packages/design-tokens` | Tokens volcados de Penpot (ADR-0005) | Vacío (H4) |
 | `packages/config` | tsconfig, ESLint, Prettier, Vitest compartidos | Completo |
 | `apps/web` | Cliente React + Vite | «Hola» |
 | `apps/api` | API REST | «Hola» + `/health` en `node:http` (NestJS en H6) |
