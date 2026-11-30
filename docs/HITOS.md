@@ -8,7 +8,7 @@
 
 ## Decisiones de producto
 
-D1–D9 confirmadas el 19 y el 20/11/2026; D10–D16, el 23/11/2026; D17–D22, el 24/11/2026. Criterio para las reglas: **reglamentos
+D1–D9 confirmadas el 19 y el 20/11/2026; D10–D16, el 23/11/2026; D17–D22, el 24/11/2026; D23–D27, el 30/11/2026. Criterio para las reglas: **reglamentos
 oficiales** (FEM y La Federación; Las40 como referencia online), no costumbres de mesa.
 
 | # | Decisión | Resuelto |
@@ -36,6 +36,10 @@ oficiales** (FEM y La Federación; Las40 como referencia online), no costumbres 
 | D21 | Chat, reacciones y salas privadas | Reacciones 👏 😂 😮 😡 🔥 👍 👎 🤔; chat 5 mensajes / 10 s; reacciones 3 / 5 s; código de 6 caracteres sin 0/O/1/I/L; 5 intentos fallidos por minuto |
 | D22 | Personajes sorteados | Los bots que no se eligen se sortean solo entre los 4 personajes con nombre. El neutro («Bot») se puede elegir, pero no sale por sorteo: es el que sustituye a quien se va (D7) |
 | D23 | Herramienta de diseño | **Penpot** sustituye a Figma como fuente de verdad visual (ADR-0005). Figma queda congelado hasta rehacer sus pantallas en Penpot. Claude puede escribir en el archivo de Penpot cuando Antonio lo pide; Antonio aprueba cada pantalla (30/11/2026) |
+| D24 | Cartas en H4 | Se usan las **cartas propias diseñadas en Penpot** (índice y pinta en SVG), no una baraja de terceros: no hay licencia que cumplir. La baraja definitiva y el reverso con la marca llegan en E4 (30/11/2026) |
+| D25 | Indicador de turno | **Borde oro en la placa y reloj numérico** con la cuenta atrás (`deadline` del servidor), como en Penpot. Sustituye al «anillo de cuenta atrás» alrededor del avatar (30/11/2026) |
+| D26 | Sonidos de H4 | Un pack **CC0** (p. ej. los sonidos de casino de Kenney). Antes de descargarlo se pide permiso a Antonio y se verifica la licencia, que queda en `assets/sounds/LICENSE.md` (30/11/2026) |
+| D27 | Navegación en H4 | Solo funciona **Jugar → Contra bots** (modo solo). Las demás entradas de la navegación se ven, pero desactivadas hasta su hito (30/11/2026) |
 
 ---
 
@@ -208,9 +212,10 @@ con el MCP de Penpot (CLAUDE.md §15).
 
 Mesa cenital responsive: mano propia, compañero y rivales, fases y lances. Panel de acciones
 alimentado por `legalActions`, envites con bocadillo y panel central, amarracos con marcador
-numérico, anillo de turno, chat y reacciones flotantes, y revelado y recuento al final de la mano.
-Sonidos (barajar, repartir, turno) y botón de silencio. Tema oscuro según Penpot,
-y la baraja libre ya integrada con su licencia verificada. Selector de personajes de bot para el modo solo.
+numérico, borde y reloj de turno (D25), chat y reacciones flotantes, y revelado y recuento al final de la mano.
+Sonidos CC0 (barajar, repartir, turno; D26) y botón de silencio. Tema oscuro según Penpot,
+con las cartas propias de Penpot (D24). Selector de personajes de bot para el modo solo. Solo está activa
+la entrada Jugar → Contra bots (D27).
 
 **DoD**
 - Modo **solo** jugable de principio a fin en escritorio y en móvil.

@@ -284,7 +284,7 @@ getTimeoutAction(state: MatchState, seat: Seat): Action | null
 - La UI deshabilita acciones ilegales usando `legalActions` enviado por el servidor (no las calcula).
 - Envites visibles de dos formas: **bocadillo sobre el avatar** del que habla + **panel central** con el lance en curso y la apuesta.
 - Tantos con **amarracos visuales** (además de marcador numérico accesible).
-- Turno: **anillo de cuenta atrás** alrededor del avatar.
+- Turno: **borde oro en la placa y reloj numérico** con la cuenta atrás (D25).
 - Sonidos: barajar, repartir, aviso de turno. **Botón de silencio** persistente (localStorage con try/catch).
 - Accesibilidad: navegable por teclado, `aria-live` para anuncios de lance/envite, contraste AA,
   respetar `prefers-reduced-motion`.
@@ -309,9 +309,9 @@ getTimeoutAction(state: MatchState, seat: Seat): Action | null
 
 ## 12. Recursos gráficos y de sonido de terceros
 
-- La **baraja española de Fournier no se puede copiar** (derechos). Usar una baraja española **libre**
-  de aspecto clásico, p. ej. la de Wikimedia Commons de *Basquetteur* (`Baraja española.svg`).
-  **Antes de usarla, verificar su licencia exacta** y cumplirla (atribución / share-alike) en `assets/cards/LICENSE.md`
+- La **baraja española de Fournier no se puede copiar** (derechos). En la Fase 1 se usan las **cartas propias
+  diseñadas en Penpot** (D24). Si en E4 se usa una baraja libre (p. ej. la de Wikimedia Commons de *Basquetteur*),
+  **antes verificar su licencia exacta** y cumplirla (atribución / share-alike) en `assets/cards/LICENSE.md`
   y en una página de créditos de la web.
 - Sonidos: solo CC0 o con licencia compatible, registrados en `assets/sounds/LICENSE.md`.
 - Todo recurso de terceros vive en `assets/` con su licencia junto a él. El código del proyecto es
