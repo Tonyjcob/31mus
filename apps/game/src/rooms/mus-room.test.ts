@@ -126,6 +126,9 @@ describe('asientos', () => {
     await ana.waitFor(SERVER_MESSAGES.you, (m: { seat: number | null }) => m.seat === null);
     await bea.leave();
     await waitUntil(() => (serverRoom(ana).metadata.seatsTaken === 0 ? true : undefined));
+    // El estado del cliente llega en el siguiente parche del schema: hay que esperarlo.
+    const kinds = (): string[] => ana.state.seats.map((s) => s.kind);
+    await waitUntil(() => (kinds().every((kind) => kind === 'empty') ? true : undefined));
     expect(ana.state.seats.map((s) => s.kind)).toEqual(['empty', 'empty', 'empty', 'empty']);
   });
 
