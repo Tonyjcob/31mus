@@ -124,7 +124,8 @@ El esquema de la respuesta está en `shared` y el cliente lo valida. `web` lo pi
   (Pinta × Tamaño S/M/L, más elegida), `CardBack`, `Button` (Principal, Secundario, Órdago × L/M),
   `AmountPicker`, `Canto`, `ManoTag`, `Plate` (Normal, Turno, Bot × Móvil/Escritorio), `SidePlate`,
   `Scoreboard` (con amarracos y número accesible), `Chip`, `BotCard`, `BotOption` y los iconos.
-- Cartas (D24): las pintas SVG de Penpot se exportan a `apps/web/src/assets/cards/` como diseño propio.
+- Cartas (D24): las pintas SVG de Penpot, diseño propio, se copian como componentes en
+  `apps/web/src/ui/suits.tsx`, con los colores de los tokens `suit.*` (así no hay ficheros sueltos).
 - **Puntos de corte**: menos de 1024 px, diseño móvil (390 de referencia, centrado hasta 480);
   1024–1279 px, escritorio con la navegación reducida a iconos; desde 1280 px, escritorio completo
   (1440 de referencia; el tapete se encoge entre 640 y 800 px).
@@ -337,7 +338,7 @@ son puros, ya están probados y aquí solo describen cartas que ya son públicas
 2. [x] `GET /personas` y el script `serve:test` en `game`, con sus tests.
 3. [x] Exportar los tokens de Penpot y generar `tokens.css` en `design-tokens`, con su test.
 4. [x] `net/`, `store/` y sus tests; test de integración de una partida `solo` contra el servidor real.
-5. [ ] Componentes de `ui/` con sus tests.
+5. [x] Componentes de `ui/` con sus tests.
 6. [ ] Selector, mesa (escritorio y móvil), momentos, panel, chat y reacciones.
 7. [ ] Sonidos, accesibilidad y regla de ESLint de importaciones del motor.
 8. [ ] Cierre de H4: auditoría de accesibilidad, crítica de diseño, `/code-review`, HITOS y PR.

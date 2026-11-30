@@ -1,0 +1,113 @@
+/* Medidas de `Placa` (Móvil, Escritorio) y `Placa lateral` de Penpot. */
+.plate {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  border-radius: var(--radius-md);
+  background: var(--bg-panel);
+}
+
+.mobile {
+  gap: var(--space-8);
+  height: 46px;
+  padding: 6px;
+}
+
+.desktop {
+  gap: 10px;
+  height: 56px;
+  padding: var(--space-8);
+}
+
+.side {
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-4);
+  width: 84px;
+  padding: var(--space-8) 6px;
+  text-align: center;
+}
+
+/* Turno (D25): borde oro de 2 px por dentro y reloj sobre fondo claro. */
+.turn {
+  box-shadow: inset 0 0 0 2px var(--action-primary);
+}
+
+.info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.side .info {
+  flex: none;
+  align-items: center;
+  max-width: 100%;
+}
+
+.nameRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.name {
+  overflow: hidden;
+  color: var(--text-primary);
+  font: var(--type-ui-label);
+  letter-spacing: var(--type-ui-label-tracking);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.subtitle {
+  overflow: hidden;
+  max-width: 100%;
+  color: var(--text-secondary);
+  text-overflow: ellipsis;
+  font: var(--type-ui-caption);
+  letter-spacing: var(--type-ui-caption-tracking);
+  white-space: nowrap;
+}
+
+.clock {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  background: var(--bg-hover);
+  color: var(--text-secondary);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.turn .clock {
+  background: var(--card-face);
+  color: var(--card-ink);
+}
+
+.mobile .clock {
+  min-width: 52px;
+  height: 32px;
+  padding: var(--space-4) var(--space-8);
+  font-size: 18px;
+}
+
+.desktop .clock {
+  min-width: 64px;
+  height: 40px;
+  padding: 6px 10px;
+  font-size: 22px;
+}
+
+.side .clock {
+  width: 52px;
+  height: 32px;
+  font-size: 16px;
+}

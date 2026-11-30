@@ -1,0 +1,92 @@
+/* Medidas del componente `Carta` de Penpot. */
+.card {
+  position: relative;
+  flex: none;
+  background: var(--card-face);
+  color: var(--card-ink);
+  box-shadow: var(--elevation-card);
+  transition: transform 120ms ease-out;
+}
+
+.S {
+  width: 44px;
+  height: 64px;
+  border-radius: var(--radius-sm);
+}
+
+.M {
+  width: 80px;
+  height: 124px;
+  border-radius: var(--radius-md);
+}
+
+.L {
+  width: 92px;
+  height: 142px;
+  border-radius: var(--radius-md);
+}
+
+.index {
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  font: var(--type-card-index);
+  letter-spacing: var(--type-card-index-tracking);
+}
+
+.L .index {
+  font-size: 23px;
+}
+
+.S .index {
+  top: 4px;
+  left: 5px;
+  font-size: 15px;
+}
+
+/* El índice de abajo, girado como en una baraja. */
+.indexBottom {
+  top: auto;
+  left: auto;
+  right: 7px;
+  bottom: 7px;
+  transform: rotate(180deg);
+}
+
+.mini,
+.suit {
+  position: absolute;
+  display: flex;
+}
+
+.mini {
+  left: 7px;
+  top: 29px;
+}
+
+.L .mini {
+  top: 32px;
+}
+
+.M .suit {
+  left: 18px;
+  top: 43.5px;
+}
+
+.L .suit {
+  left: 21px;
+  top: 50px;
+}
+
+.S .suit {
+  left: 10px;
+  top: 30px;
+}
+
+/* Elegida para el descarte: sube 12 px y lleva un borde oro de 3 px por fuera. */
+.selected {
+  transform: translateY(-12px);
+  box-shadow:
+    0 0 0 3px var(--action-primary),
+    var(--elevation-card);
+}

@@ -1,0 +1,29 @@
+/* Medidas del componente `Canto` de Penpot. */
+.canto {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: 6px 14px 6px var(--space-12);
+  border-radius: var(--radius-pill);
+  background: var(--card-face);
+  box-shadow: var(--elevation-panel);
+  color: var(--card-ink);
+  font: var(--type-display-m);
+  letter-spacing: var(--type-display-m-tracking);
+  white-space: nowrap;
+}
+
+.dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.nosotros {
+  background: var(--team-nosotros);
+}
+
+.ellos {
+  background: var(--team-ellos);
+}

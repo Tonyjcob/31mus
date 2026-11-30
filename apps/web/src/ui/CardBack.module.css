@@ -1,0 +1,78 @@
+/* Medidas del componente `Reverso` de Penpot: marco oro y sello «31» centrado. */
+.back {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  background: var(--card-back);
+  box-shadow: var(--elevation-card);
+}
+
+.frame {
+  position: absolute;
+  border: 1.5px solid color-mix(in srgb, var(--action-primary) 90%, transparent);
+}
+
+.seal {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid var(--action-primary);
+  border-radius: 50%;
+  background: var(--card-back);
+  color: var(--action-primary);
+  font: 800 16px/1 var(--font-display);
+}
+
+.XS {
+  width: 32px;
+  height: 50px;
+  border-radius: var(--radius-sm);
+}
+
+.XS .frame {
+  inset: 3px;
+  border-radius: 3px;
+}
+
+.XS .seal {
+  width: 16px;
+  height: 16px;
+  font-size: 8px;
+}
+
+/* Penpot usa 8 px y 4 px en el tamaño S: está entre `radius.sm` y `radius.md`. */
+.S {
+  width: 50px;
+  height: 77px;
+  border-radius: 8px;
+}
+
+.S .frame {
+  inset: 4px;
+  border-radius: 4px;
+}
+
+.S .seal {
+  width: 24px;
+  height: 24px;
+  font-size: 11px;
+}
+
+.M {
+  width: 80px;
+  height: 124px;
+  border-radius: var(--radius-md);
+}
+
+.M .frame {
+  inset: 6px;
+  border-radius: var(--radius-sm);
+}
+
+.M .seal {
+  width: 36px;
+  height: 36px;
+}

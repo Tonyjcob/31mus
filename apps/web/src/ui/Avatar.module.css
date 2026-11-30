@@ -1,0 +1,69 @@
+/* Avatares y retratos de Penpot: placas (32/36/40), opción de bot (48) y tarjeta de bot (72). */
+.avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.s32 {
+  width: 32px;
+  height: 32px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.s36 {
+  width: 36px;
+  height: 36px;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.s40 {
+  width: 40px;
+  height: 40px;
+  font-size: 22px;
+}
+
+.s48 {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-md);
+  font-size: 26px;
+}
+
+.s72 {
+  width: 72px;
+  height: 72px;
+  border-radius: var(--radius-lg);
+  font-size: 40px;
+}
+
+.nosotros {
+  background: var(--team-nosotros);
+  color: var(--card-ink);
+}
+
+.ellos {
+  background: var(--team-ellos);
+  color: var(--card-ink);
+}
+
+.persona {
+  color: var(--card-face);
+}
+
+.bot {
+  background: var(--action-secondary);
+  color: var(--text-primary);
+}
+
+.azar {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
