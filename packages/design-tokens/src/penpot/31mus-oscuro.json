@@ -1,0 +1,290 @@
+{
+  "source": {
+    "file": "31mus (Penpot)",
+    "set": "31mus/Oscuro",
+    "exported": "2026-11-30",
+    "note": "tokens: conjunto de tokens de Penpot; typography: estilos de texto de la librería del archivo; effects: sombras de los componentes de Penpot, que aún no tienen token (Carta, Canto, Botón, Tapete, Reacción flotante y hoja de Fin de mano)"
+  },
+  "tokens": [
+    { "name": "bg.app", "type": "color", "value": "#121614" },
+    { "name": "bg.panel", "type": "color", "value": "#1A1F1C" },
+    { "name": "bg.raised", "type": "color", "value": "#232925" },
+    { "name": "bg.hover", "type": "color", "value": "#2C332E" },
+    { "name": "border.subtle", "type": "color", "value": "#323A35" },
+    { "name": "text.primary", "type": "color", "value": "#EEF1EC" },
+    { "name": "text.secondary", "type": "color", "value": "#A9B2AC" },
+    { "name": "text.tertiary", "type": "color", "value": "#8D978F" },
+    { "name": "felt.base", "type": "color", "value": "#1B5A3F" },
+    { "name": "felt.center", "type": "color", "value": "#23714F" },
+    { "name": "felt.rail", "type": "color", "value": "#0F3526" },
+    { "name": "action.primary", "type": "color", "value": "#F2B53A" },
+    { "name": "action.primary-shade", "type": "color", "value": "#B8821C" },
+    { "name": "action.on-primary", "type": "color", "value": "#1F1606" },
+    { "name": "action.secondary", "type": "color", "value": "#3A423D" },
+    { "name": "action.secondary-shade", "type": "color", "value": "#252B27" },
+    { "name": "action.ordago", "type": "color", "value": "#C4383E" },
+    { "name": "action.ordago-shade", "type": "color", "value": "#9E2A30" },
+    { "name": "team.nosotros", "type": "color", "value": "#5B95F5" },
+    { "name": "team.ellos", "type": "color", "value": "#F06B6B" },
+    { "name": "status.up", "type": "color", "value": "#5FCF8D" },
+    { "name": "status.down", "type": "color", "value": "#F06B6B" },
+    { "name": "card.face", "type": "color", "value": "#FBF8F1" },
+    { "name": "card.ink", "type": "color", "value": "#1B1F1C" },
+    { "name": "card.back", "type": "color", "value": "#7A1F2B" },
+    { "name": "suit.oros", "type": "color", "value": "#D99A1E" },
+    { "name": "suit.copas", "type": "color", "value": "#C2323C" },
+    { "name": "suit.espadas", "type": "color", "value": "#2C5AA8" },
+    { "name": "suit.bastos", "type": "color", "value": "#2F7A3F" },
+    { "name": "space.4", "type": "spacing", "value": "4" },
+    { "name": "space.8", "type": "spacing", "value": "8" },
+    { "name": "space.12", "type": "spacing", "value": "12" },
+    { "name": "space.16", "type": "spacing", "value": "16" },
+    { "name": "space.20", "type": "spacing", "value": "20" },
+    { "name": "space.24", "type": "spacing", "value": "24" },
+    { "name": "space.32", "type": "spacing", "value": "32" },
+    { "name": "radius.sm", "type": "borderRadius", "value": "6" },
+    { "name": "radius.md", "type": "borderRadius", "value": "10" },
+    { "name": "radius.lg", "type": "borderRadius", "value": "16" },
+    { "name": "radius.table", "type": "borderRadius", "value": "140" },
+    { "name": "radius.pill", "type": "borderRadius", "value": "999" },
+    { "name": "font.display", "type": "fontFamilies", "value": ["Bricolage Grotesque"] },
+    { "name": "font.ui", "type": "fontFamilies", "value": ["Figtree"] }
+  ],
+  "typography": [
+    {
+      "name": "Display/XL",
+      "fontFamily": "Bricolage Grotesque",
+      "fontSize": "48",
+      "fontWeight": "800",
+      "lineHeight": "1.083",
+      "letterSpacing": "-0.48"
+    },
+    {
+      "name": "Display/L",
+      "fontFamily": "Bricolage Grotesque",
+      "fontSize": "32",
+      "fontWeight": "800",
+      "lineHeight": "1.125",
+      "letterSpacing": "-0.16"
+    },
+    {
+      "name": "Display/M",
+      "fontFamily": "Bricolage Grotesque",
+      "fontSize": "22",
+      "fontWeight": "700",
+      "lineHeight": "1.273",
+      "letterSpacing": "0"
+    },
+    {
+      "name": "UI/Score",
+      "fontFamily": "Bricolage Grotesque",
+      "fontSize": "28",
+      "fontWeight": "800",
+      "lineHeight": "1",
+      "letterSpacing": "0"
+    },
+    {
+      "name": "UI/Body",
+      "fontFamily": "Figtree",
+      "fontSize": "15",
+      "fontWeight": "400",
+      "lineHeight": "1.467",
+      "letterSpacing": "0"
+    },
+    {
+      "name": "UI/Body Strong",
+      "fontFamily": "Figtree",
+      "fontSize": "15",
+      "fontWeight": "600",
+      "lineHeight": "1.467",
+      "letterSpacing": "0"
+    },
+    {
+      "name": "UI/Label",
+      "fontFamily": "Figtree",
+      "fontSize": "14",
+      "fontWeight": "700",
+      "lineHeight": "1.286",
+      "letterSpacing": "0"
+    },
+    {
+      "name": "UI/Caption",
+      "fontFamily": "Figtree",
+      "fontSize": "12",
+      "fontWeight": "600",
+      "lineHeight": "1.333",
+      "letterSpacing": "0"
+    },
+    {
+      "name": "UI/Button L",
+      "fontFamily": "Figtree",
+      "fontSize": "18",
+      "fontWeight": "800",
+      "lineHeight": "1.222",
+      "letterSpacing": "0"
+    },
+    {
+      "name": "UI/Button M",
+      "fontFamily": "Figtree",
+      "fontSize": "15",
+      "fontWeight": "700",
+      "lineHeight": "1.2",
+      "letterSpacing": "0"
+    },
+    {
+      "name": "Card/Index",
+      "fontFamily": "Bricolage Grotesque",
+      "fontSize": "20",
+      "fontWeight": "800",
+      "lineHeight": "1",
+      "letterSpacing": "0"
+    }
+  ],
+  "effects": [
+    {
+      "name": "elevation.card",
+      "from": "Carta",
+      "layers": [{ "x": 0, "y": 3, "blur": 6, "spread": 0, "color": "#000000", "opacity": 0.35 }]
+    },
+    {
+      "name": "elevation.panel",
+      "from": "Canto",
+      "layers": [{ "x": 0, "y": 8, "blur": 24, "spread": 0, "color": "#000000", "opacity": 0.35 }]
+    },
+    {
+      "name": "elevation.float",
+      "from": "Reacción flotante",
+      "layers": [{ "x": 0, "y": 4, "blur": 12, "spread": 0, "color": "#000000", "opacity": 0.35 }]
+    },
+    {
+      "name": "elevation.sheet",
+      "from": "Fin de mano (hoja inferior)",
+      "layers": [{ "x": 0, "y": -8, "blur": 24, "spread": 0, "color": "#000000", "opacity": 0.35 }]
+    },
+    {
+      "name": "felt.inner",
+      "from": "Tapete",
+      "layers": [
+        {
+          "inset": true,
+          "x": 0,
+          "y": 0,
+          "blur": 40,
+          "spread": 0,
+          "color": "#000000",
+          "opacity": 0.45
+        }
+      ]
+    },
+    {
+      "name": "volume.primary.l",
+      "from": "Botón Principal L",
+      "layers": [
+        { "x": 0, "y": 5, "blur": 0, "spread": 0, "color": "{action.primary-shade}", "opacity": 1 },
+        {
+          "inset": true,
+          "x": 0,
+          "y": 1,
+          "blur": 0,
+          "spread": 0,
+          "color": "#FFFFFF",
+          "opacity": 0.18
+        }
+      ]
+    },
+    {
+      "name": "volume.primary.m",
+      "from": "Botón Principal M",
+      "layers": [
+        { "x": 0, "y": 4, "blur": 0, "spread": 0, "color": "{action.primary-shade}", "opacity": 1 },
+        {
+          "inset": true,
+          "x": 0,
+          "y": 1,
+          "blur": 0,
+          "spread": 0,
+          "color": "#FFFFFF",
+          "opacity": 0.18
+        }
+      ]
+    },
+    {
+      "name": "volume.secondary.l",
+      "from": "Botón Secundario L",
+      "layers": [
+        {
+          "x": 0,
+          "y": 5,
+          "blur": 0,
+          "spread": 0,
+          "color": "{action.secondary-shade}",
+          "opacity": 1
+        },
+        {
+          "inset": true,
+          "x": 0,
+          "y": 1,
+          "blur": 0,
+          "spread": 0,
+          "color": "#FFFFFF",
+          "opacity": 0.18
+        }
+      ]
+    },
+    {
+      "name": "volume.secondary.m",
+      "from": "Botón Secundario M",
+      "layers": [
+        {
+          "x": 0,
+          "y": 4,
+          "blur": 0,
+          "spread": 0,
+          "color": "{action.secondary-shade}",
+          "opacity": 1
+        },
+        {
+          "inset": true,
+          "x": 0,
+          "y": 1,
+          "blur": 0,
+          "spread": 0,
+          "color": "#FFFFFF",
+          "opacity": 0.18
+        }
+      ]
+    },
+    {
+      "name": "volume.ordago.l",
+      "from": "Botón Órdago L",
+      "layers": [
+        { "x": 0, "y": 5, "blur": 0, "spread": 0, "color": "{action.ordago-shade}", "opacity": 1 },
+        {
+          "inset": true,
+          "x": 0,
+          "y": 1,
+          "blur": 0,
+          "spread": 0,
+          "color": "#FFFFFF",
+          "opacity": 0.18
+        }
+      ]
+    },
+    {
+      "name": "volume.ordago.m",
+      "from": "Botón Órdago M",
+      "layers": [
+        { "x": 0, "y": 4, "blur": 0, "spread": 0, "color": "{action.ordago-shade}", "opacity": 1 },
+        {
+          "inset": true,
+          "x": 0,
+          "y": 1,
+          "blur": 0,
+          "spread": 0,
+          "color": "#FFFFFF",
+          "opacity": 0.18
+        }
+      ]
+    }
+  ]
+}

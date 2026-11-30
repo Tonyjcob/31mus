@@ -102,11 +102,13 @@ El esquema de la respuesta está en `shared` y el cliente lo valida. `web` lo pi
 ### 5. Tokens de Penpot → `packages/design-tokens`
 
 - Los tokens del conjunto `31mus/Oscuro` se exportan desde Penpot (MCP) a
-  `packages/design-tokens/tokens/31mus-oscuro.json`, que se versiona en el repo.
-- Un script de build genera `dist/tokens.css` (variables CSS: `bg.app` → `--bg-app`) y `dist/index.js`
-  (los mismos valores tipados, para lo poco que los necesite en TS). Los efectos que aún no tienen
-  token en Penpot (sombras, volumen de botones, `felt-inner`) se añaden al JSON con los valores del
-  espejo y una marca de que vienen de ahí.
+  `packages/design-tokens/src/penpot/31mus-oscuro.json`, que se versiona en el repo, junto con los
+  estilos de texto de la librería.
+- El build genera `dist/tokens.css` (variables CSS: `bg.app` → `--bg-app`, `UI/Body` →
+  `--type-ui-body`) y `dist/index.js` (`cssVar('bg.app')` → `var(--bg-app)`, para lo poco que se
+  necesite en TS). Los efectos que aún no tienen token en Penpot (sombras, volumen de los botones y
+  `felt-inner`) se copian al JSON desde las sombras de los propios componentes de Penpot, cada uno
+  con el componente del que sale.
 - Un test compara el CSS generado con el JSON y falla si falta o sobra una variable. Al cambiar un
   token en Penpot se vuelve a exportar el JSON y se revisa el diff. Cambiar un token usado en una
   pantalla aprobada necesita el OK de Antonio (CLAUDE.md §13).
