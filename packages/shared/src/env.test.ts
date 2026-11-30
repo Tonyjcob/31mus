@@ -6,7 +6,7 @@ import {
   DEFAULT_HOST,
   DEFAULT_WEB_PORT,
 } from './constants.js';
-import { apiEnvSchema, gameEnvSchema, parseEnv, webEnvSchema } from './env.js';
+import { apiEnvSchema, gameEnvSchema, parseEnv, webClientEnvSchema, webEnvSchema } from './env.js';
 
 describe('parseEnv', () => {
   it('aplica la interfaz y los puertos por defecto si no hay variables', () => {
@@ -60,5 +60,23 @@ describe('gameEnvSchema', () => {
     });
     expect(() => parseEnv(gameEnvSchema, { NODE_ENV: 'prod' })).toThrow(/NODE_ENV/);
     expect(() => parseEnv(gameEnvSchema, { LOG_LEVEL: 'verbose' })).toThrow(/LOG_LEVEL/);
+  });
+});
+
+describe('webClientEnvSchema', () => {
+  it('apunta al servidor de juego local por defecto y acepta otra URL http(s)', () => {
+    expect(parseEnv(webClientEnvSchema, {})).toEqual({
+      VITE_GAME_URL: `http://${DEFAULT_HOST}:${String(DEFAULT_GAME_PORT)}`,
+    });
+    expect(parseEnv(webClientEnvSchema, { VITE_GAME_URL: '' }).VITE_GAME_URL).toContain('2567');
+    expect(
+      parseEnv(webClientEnvSchema, { VITE_GAME_URL: 'https://juego.31mus.test' }).VITE_GAME_URL,
+    ).toBe('https://juego.31mus.test');
+  });
+
+  it('rechaza lo que no es una URL http(s)', () => {
+    for (const VITE_GAME_URL of ['juego', 'ftp://x.test', 'javascript:alert(1)']) {
+      expect(() => parseEnv(webClientEnvSchema, { VITE_GAME_URL })).toThrow('VITE_GAME_URL');
+    }
   });
 });

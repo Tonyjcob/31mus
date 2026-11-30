@@ -1,6 +1,6 @@
 // Contrato cliente ↔ servidor de juego (ADR-0004 §1 y §7).
-// Lo que envía el cliente se valida con estos esquemas; lo que envía el servidor solo se tipa:
-// el servidor lo construye a partir del motor y el cliente confía en él.
+// Lo que envía el cliente se valida con estos esquemas. Lo que envía el servidor se tipa aquí y
+// el cliente web lo valida con `server-messages.ts` (ADR-0006 §1).
 import type { Action, GameEvent, PlayerView, Seat } from '@31mus/engine';
 import { z } from 'zod';
 
