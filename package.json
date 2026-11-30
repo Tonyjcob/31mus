@@ -16,6 +16,7 @@
     "lint:deps": "depcruise apps packages --config .dependency-cruiser.cjs",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
+    "test:integration": "turbo run test:integration",
     "test:engine": "turbo run test --filter=@31mus/engine",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

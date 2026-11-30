@@ -28,7 +28,7 @@
 | `packages/shared` | Constantes, esquemas Zod, mensajes cliente↔servidor | Constantes, `parseEnv` y protocolo de `game` (H3, §9) |
 | `packages/design-tokens` | Tokens volcados de Penpot (ADR-0005, ADR-0006 §5) | JSON exportado de Penpot → `tokens.css` (H4) |
 | `packages/config` | tsconfig, ESLint, Prettier, Vitest compartidos | Completo |
-| `apps/web` | Cliente React + Vite | «Hola» |
+| `apps/web` | Cliente React + Vite (ADR-0006) | Cliente de juego (`net/`) y store; sin pantallas aún (H4) |
 | `apps/api` | API REST | «Hola» + `/health` en `node:http` (NestJS en H6) |
 | `apps/game` | Servidor de juego | Colyseus completo, sin clasificatoria (H3, §9) |
 

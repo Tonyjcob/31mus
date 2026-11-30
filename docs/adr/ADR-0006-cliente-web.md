@@ -332,11 +332,11 @@ son puros, ya están probados y aquí solo describen cartas que ya son públicas
 
 ## Tareas
 
-1. [ ] Esquemas Zod de los mensajes servidor → cliente y de `GET /personas` en `shared`; esquema del
+1. [x] Esquemas Zod de los mensajes servidor → cliente y de `GET /personas` en `shared`; esquema del
        entorno del cliente (`VITE_GAME_URL`).
-2. [ ] `GET /personas` y el script `serve:test` en `game`, con sus tests.
-3. [ ] Exportar los tokens de Penpot y generar `tokens.css` en `design-tokens`, con su test.
-4. [ ] `net/`, `store/` y sus tests; test de integración de una partida `solo` contra el servidor real.
+2. [x] `GET /personas` y el script `serve:test` en `game`, con sus tests.
+3. [x] Exportar los tokens de Penpot y generar `tokens.css` en `design-tokens`, con su test.
+4. [x] `net/`, `store/` y sus tests; test de integración de una partida `solo` contra el servidor real.
 5. [ ] Componentes de `ui/` con sus tests.
 6. [ ] Selector, mesa (escritorio y móvil), momentos, panel, chat y reacciones.
 7. [ ] Sonidos, accesibilidad y regla de ESLint de importaciones del motor.
