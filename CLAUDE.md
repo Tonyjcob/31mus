@@ -28,7 +28,7 @@ y la seguridad del código son prioridad máxima**, por encima de la velocidad.
 
 **Prioridad actual (Fase 1)**: que sea **jugable, estable y sin errores**. La estética definitiva
 (animaciones vistosas, baraja final, avatares) es la Fase 2. No mezclar. La estructura y el tema oscuro
-de las pantallas sí se implementan desde H4 siguiendo el diseño de Figma (§13).
+de las pantallas sí se implementan desde H4 siguiendo el diseño de Penpot (§13).
 
 ---
 
@@ -92,7 +92,7 @@ No añadir dependencias nuevas sin justificarlo en el commit. Preferir pocas y m
 │  ├─ bots/           # IA de bots (dificultad media, faroles) y personajes (perfiles de estilo)
 │  ├─ shared/         # Tipos, esquemas Zod, mensajes cliente↔servidor, constantes
 │  ├─ db/             # Prisma: esquema, migraciones y repositorios (desde H6, D18)
-│  ├─ design-tokens/  # Tokens de diseño volcados desde las variables de Figma
+│  ├─ design-tokens/  # Tokens de diseño volcados desde los tokens de Penpot
 │  └─ config/         # tsconfig, eslint, prettier, vitest base
 ├─ infra/
 │  ├─ docker/         # Dockerfiles por app
@@ -288,7 +288,7 @@ getTimeoutAction(state: MatchState, seat: Seat): Action | null
 - Sonidos: barajar, repartir, aviso de turno. **Botón de silencio** persistente (localStorage con try/catch).
 - Accesibilidad: navegable por teclado, `aria-live` para anuncios de lance/envite, contraste AA,
   respetar `prefers-reduced-motion`.
-- **Desde H4**: la UI se construye siguiendo el **archivo de Figma de 31mus** (§13): tema oscuro, estructura y
+- **Desde H4**: la UI se construye siguiendo el **archivo de Penpot de 31mus** (§13): tema oscuro, estructura y
   componentes. **Fase 2**: animaciones vistosas, baraja definitiva y creador de avatares.
 - Pantallas adicionales por el modelo de ranking: **Jugar** (elegir clasificatoria / casual / contra bots),
   **Buscando partida** (cola con tiempo de espera y ventana de ELO), **Resultado** (variación de ELO),
@@ -321,11 +321,19 @@ getTimeoutAction(state: MatchState, seat: Seat): Action | null
 
 ## 13. Dirección visual
 
-- **Fuente de verdad visual: el archivo de Figma de 31mus** (enlace en `docs/DISENO.md`). Sus variables se
-  vuelcan a `packages/design-tokens`. No inventar colores, tipografías ni espaciados fuera de las variables.
-  El **Design System de 31mus en Claude** (enlace en `docs/DISENO.md`) es un espejo legible de Figma:
-  tokens, normas de uso y componentes en HTML/CSS. Sirve de apoyo cuando no se pueda leer Figma por el MCP;
-  si alguna vez no coinciden, manda Figma.
+- **Fuente de verdad visual: el archivo «31mus» de Penpot** (enlace en `docs/DISENO.md`; ADR-0005). Sus
+  tokens (conjunto `31mus/Oscuro`) se vuelcan a `packages/design-tokens`. No inventar colores, tipografías
+  ni espaciados fuera de los tokens. Si Penpot, el espejo o Figma no coinciden, **manda Penpot**.
+- El **archivo de Figma** queda congelado: solo vale para las pantallas que aún no se han rehecho en Penpot
+  (lista en `docs/DISENO.md`). No escribir en él.
+- El **Design System de 31mus en Claude** (enlace en `docs/DISENO.md`) es un espejo legible: tokens,
+  normas de uso y componentes en HTML/CSS. Si diverge de Penpot, se corrige el espejo.
+- **Escribir en Penpot**: Claude puede montar componentes y pantallas en el archivo cuando Antonio lo pide.
+  Cada pantalla nueva o cambiada la aprueba Antonio antes de implementarla, y cambiar un token o un
+  componente ya usado en una pantalla aprobada necesita su OK.
+- **MCP de Penpot**: la URL lleva la clave personal de Antonio (`userToken`). Nunca va al repo, al chat ni
+  a la salida de comandos; para comprobar la conexión, tapar la URL. El archivo tiene que estar abierto en
+  el navegador y conectado (*File → MCP Server → Connect*).
 - **Estilo**: interfaz **oscura**, sólida y profesional, en la línea de usabilidad de Chess.com / Gambit:
   la mesa (tapete) es la protagonista en el centro; barras de jugador con avatar, nombre y ELO; panel lateral
   con pestañas (Jugar, Partidas, Chat); botones con volumen (borde inferior más oscuro) que invitan a pulsar.
@@ -333,7 +341,7 @@ getTimeoutAction(state: MatchState, seat: Seat): Action | null
 - Las cartas son opacas y nítidas. Animaciones **vistosas** (reparto, descarte, volteo, órdago, victoria)
   en Fase 2 con Motion, desactivables con `prefers-reduced-motion`.
 - Nombre provisional: **31mus**. Logo: lo aportará el usuario más adelante (dejar hueco en cabecera).
-- Al implementar pantallas desde Figma, usar la skill `figma:figma-design-to-code` (§15).
+- Al implementar pantallas, leer el diseño con el MCP de Penpot (§15).
 
 ## 14. Forma de trabajar (protocolo de hitos)
 
@@ -385,9 +393,9 @@ otra, **pregunta antes**. Si dos skills hacen lo mismo, usa la que indica esta t
 ### Interfaz y diseño (H4, H5, H8 y toda la Fase 2)
 | Cuándo | Skill | Para qué |
 |---|---|---|
-| **Al implementar cualquier pantalla o componente diseñado en Figma (H4, H5, H7, H8)** | `figma:figma-design-to-code` | Leer el diseño de Figma (`get_design_context`) y adaptarlo al código usando los tokens. **Obligatoria antes de llamar a `get_design_context`** |
-| Al volcar las variables de Figma a `packages/design-tokens` (H4) | `design-skills:design-systems` | Tokens, nombres y documentación de componentes |
-| Si una pantalla no tiene diseño en Figma todavía | `frontend-design:frontend-design` | Dirección visual coherente con lo ya diseñado; **preguntar antes** a Antonio |
+| **Al leer o escribir en el archivo de Penpot** (diseñar pantallas, implementarlas en H4, H5, H7, H8) | MCP de Penpot (`mcp__penpot__*`) | Estructura, medidas y CSS (`penpotUtils.shapeStructure`, `penpot.generateStyle`) y exportación para comparar (`export_shape`). **Leer `high_level_overview` antes de la primera llamada de cada sesión** |
+| Al volcar los tokens de Penpot a `packages/design-tokens` (H4) | `design-skills:design-systems` | Tokens, nombres y documentación de componentes |
+| Si una pantalla no tiene diseño en Penpot todavía | `frontend-design:frontend-design` | Dirección visual coherente con lo ya diseñado, para montarla en Penpot; **preguntar antes** a Antonio |
 | Al pulir el aspecto final (Fase 2) | `design-skills:design-elevation` | Pulido visual. Respeta los tokens; no inventes otros |
 | Animaciones, estados, flujo de envites, feedback de turno | `design-skills:interaction-design` | Microinteracciones y máquinas de estado de la UI |
 | Textos de UI: botones, errores, tutorial, estados vacíos | `design-skills:ux-writing` | Microcopy en español |
@@ -397,8 +405,7 @@ otra, **pregunta antes**. Si dos skills hacen lo mismo, usa la que indica esta t
 ### No usar en este proyecto
 - `humanize-writing`, `marketing:*`, `finance:*`, `data:*`, `productivity:*`, `pdf-viewer:*`,
   `infrastructure-change-readiness:*`, el generador de logos de ManyMotions
-  (el logo lo hace Antonio) y cualquier `figma:*` distinto de `figma-design-to-code`
-  (no escribir en el archivo de Figma: el diseño lo mantiene Antonio).
+  (el logo lo hace Antonio) y cualquier `figma:*` (Figma queda congelado, ADR-0005).
 - Ninguna skill o plugin que no aparezca en esta sección.
 
 ## 16. Comandos
