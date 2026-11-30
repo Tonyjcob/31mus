@@ -1,0 +1,160 @@
+/* Distribución de `Mesa — Escritorio (1440)` y `Mesa — Móvil (390)` de Penpot. */
+.status {
+  padding: var(--space-32);
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+/* Tapete: verde con el centro más claro, borde oscuro y sombra interior. */
+.felt {
+  position: relative;
+  display: grid;
+  background:
+    radial-gradient(39.6% 40% at 50% 50%, var(--felt-center), transparent), var(--felt-base);
+}
+
+/* --- Escritorio --- */
+.desktop {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: var(--space-20);
+  min-height: 100dvh;
+  padding: var(--space-20);
+}
+
+.center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+.plateRow {
+  width: 100%;
+  max-width: 800px;
+}
+
+.feltDesktop {
+  width: 100%;
+  max-width: 800px;
+  /* Sin min-height: con aspect-ratio, el tapete crece si su contenido no cabe. */
+  aspect-ratio: 10 / 9;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto 1fr auto auto;
+  grid-template-areas:
+    'top top'
+    'lance lance'
+    'left right'
+    'player player';
+  row-gap: var(--space-16);
+  padding: 36px var(--space-32) var(--space-20);
+  border-radius: var(--radius-table);
+  box-shadow:
+    inset 0 0 0 14px var(--felt-rail),
+    var(--felt-inner);
+}
+
+.top {
+  grid-area: top;
+}
+
+.lance {
+  grid-area: lance;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.left {
+  grid-area: left;
+}
+
+.right {
+  grid-area: right;
+}
+
+.player {
+  position: relative;
+  grid-area: player;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-16);
+}
+
+.ownCanto {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-20);
+  padding: var(--space-20);
+  border-radius: var(--radius-lg);
+  background: var(--bg-panel);
+}
+
+/* 1024–1279 px: panel más estrecho para que quepa el tapete. */
+@media (width < 1280px) {
+  .desktop {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+}
+
+/* --- Móvil --- */
+.mobile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 0 var(--space-8) var(--space-16);
+}
+
+.topBar {
+  display: flex;
+  align-items: flex-end;
+  height: 64px;
+}
+
+/* Penpot usa 72 px de radio y 10 px de borde en el tapete móvil. */
+.feltMobile {
+  min-height: 352px;
+  grid-template-columns: 84px 1fr 84px;
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    'top top top'
+    'left middle right';
+  gap: var(--space-8);
+  padding: 18px 18px var(--space-20);
+  border-radius: 72px;
+  box-shadow:
+    inset 0 0 0 10px var(--felt-rail),
+    var(--felt-inner);
+}
+
+.feltMobile .left,
+.feltMobile .right {
+  align-self: center;
+}
+
+.middle {
+  grid-area: middle;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-16);
+}
+
+.playerMobile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}

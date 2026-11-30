@@ -1,10 +1,34 @@
-import { es } from './i18n/es';
+// Raíz de la web: sesión de juego, caché de TanStack Query (para `GET /personas`) y rutas.
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { useState } from 'react';
+import { RouterProvider, createBrowserRouter, type DataRouter } from 'react-router';
 
-export function App() {
+import type { GameSession } from './app/game-session';
+import { routes } from './app/routes';
+import { SessionProvider, createBrowserSession } from './app/session-context';
+
+/** Los personajes no cambian durante la sesión: se piden una vez (ADR-0006 §4). */
+export function createQueryClient(): QueryClient {
+  return new QueryClient({
+    defaultOptions: { queries: { staleTime: Infinity, retry: 1 } },
+  });
+}
+
+export interface AppProps {
+  readonly session?: GameSession;
+  readonly router?: DataRouter;
+  readonly queryClient?: QueryClient;
+}
+
+export function App(props: AppProps) {
+  const [session] = useState(() => props.session ?? createBrowserSession());
+  const [router] = useState(() => props.router ?? createBrowserRouter(routes));
+  const [queryClient] = useState(() => props.queryClient ?? createQueryClient());
   return (
-    <main>
-      <h1>{es.home.title}</h1>
-      <p>{es.home.subtitle}</p>
-    </main>
+    <SessionProvider session={session}>
+      <QueryClientProvider client={queryClient}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>
+    </SessionProvider>
   );
 }

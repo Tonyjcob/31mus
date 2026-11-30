@@ -1,0 +1,81 @@
+/* Asientos ajenos en el tapete (Penpot: placas, `Reversos — …` y `Canto — …`). */
+.spot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  min-width: 0;
+}
+
+.top {
+  align-items: center;
+}
+
+.left {
+  align-items: flex-start;
+}
+
+.right {
+  align-items: flex-end;
+}
+
+/* Compañero en el tapete móvil: placa de 158 px como en Penpot, que crece si lleva las
+   etiquetas Mano y Bot para que el nombre no se corte. */
+.top > [role='group'] {
+  min-width: min(168px, 100%);
+  max-width: 100%;
+}
+
+/* Las placas de los rivales en escritorio miden 264 px; en el compacto se estrechan. */
+.left > [role='group'],
+.right > [role='group'] {
+  width: min(264px, 100%);
+}
+
+.cards {
+  display: flex;
+}
+
+.fan {
+  display: flex;
+}
+
+/* Reversos solapados como en Penpot: S cada 30 px, XS cada 20 px. */
+.stepS .fan > * + * {
+  margin-left: -20px;
+}
+
+.stepXS .fan > * + * {
+  margin-left: -12px;
+}
+
+.revealed {
+  gap: var(--space-4);
+}
+
+.canto {
+  position: absolute;
+  bottom: calc(100% + var(--space-8));
+  z-index: 1;
+}
+
+.top .canto {
+  bottom: auto;
+  top: 50%;
+  left: calc(50% + 90px);
+  transform: translateY(-50%);
+}
+
+.left .canto {
+  left: 0;
+}
+
+.right .canto {
+  right: 0;
+}
+
+/* Móvil: los rivales de los lados en 80 px (cada 16 px). */
+.left .stepXS .fan > * + *,
+.right .stepXS .fan > * + * {
+  margin-left: -16px;
+}

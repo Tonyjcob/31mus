@@ -1,0 +1,25 @@
+/* `Tu mano` de Penpot: L cada 14 px en escritorio, M cada 10 px en móvil; las elegidas suben 12 px. */
+.hand {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 14px;
+  padding-top: var(--space-12);
+}
+
+@media (width < 1024px) {
+  .hand {
+    gap: 10px;
+  }
+}
+
+.pick {
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+}
+
+.pick:focus-visible {
+  outline-offset: 4px;
+}

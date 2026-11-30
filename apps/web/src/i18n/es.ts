@@ -1,5 +1,5 @@
 // Textos de la interfaz (CLAUDE.md §5). Solo español de momento, preparado para i18n.
-import type { Rank, Suit } from '@31mus/engine';
+import type { Lance, Rank, Suit } from '@31mus/engine';
 
 const RANK_NAMES: Record<Rank, string> = {
   1: 'As',
@@ -14,10 +14,108 @@ const RANK_NAMES: Record<Rank, string> = {
   12: 'Rey',
 };
 
+const ROUND_NAMES = ['Primera', 'Segunda', 'Tercera', 'Cuarta', 'Quinta'] as const;
+
+const LANCE_NAMES: Record<Lance, string> = {
+  grande: 'Grande',
+  chica: 'Chica',
+  pares: 'Pares',
+  juego: 'Juego',
+  punto: 'Punto',
+};
+
+const n = (value: number) => String(value);
+
 export const es = {
-  home: {
-    title: 'Hola, 31mus',
-    subtitle: 'Mus online a 8 reyes. Muy pronto, en esta mesa.',
+  brand: '31mus',
+  nav: {
+    title: 'Principal',
+    play: 'Jugar',
+    games: 'Partidas',
+    ranking: 'Clasificación',
+    learn: 'Aprender',
+    profile: 'Perfil',
+    settings: 'Ajustes',
+    soon: 'Llega pronto',
+  },
+  play: {
+    title: 'Contra bots',
+    start: 'Jugar',
+    starting: 'Preparando la mesa…',
+    failed: 'No se pudo crear la mesa. Comprueba que el servidor de juego está en marcha.',
+  },
+  table: {
+    title: 'Mesa',
+    felt: 'Tapete',
+    panel: 'Partida',
+    modes: {
+      solo: 'Contra bots',
+      duo_vs_bots: 'Dos contra bots',
+      '2v2': 'Partida casual',
+      ranked: 'Clasificatoria',
+    },
+    connecting: 'Entrando en la mesa…',
+    reconnecting: 'Se ha cortado la conexión. Reconectando…',
+    lance: (lance: Lance) => LANCE_NAMES[lance],
+    mus: 'Mus',
+    discard: 'Descarte',
+    handOver: 'Fin de la mano',
+    round: (number: number) =>
+      number <= ROUND_NAMES.length
+        ? `${ROUND_NAMES[number - 1] ?? ''} ronda`
+        : `Ronda ${n(number)}`,
+    stake: (points: number) => `En juego: ${n(points)} ${points === 1 ? 'tanto' : 'tantos'}`,
+    ordagoStake: 'Órdago en juego',
+    deckLeft: (cards: number) => `Quedan ${n(cards)} cartas en el mazo`,
+    reshuffle: 'Pueden barajarse los descartes',
+    yourHand: 'Tus cartas',
+    hiddenCards: (name: string, count: number) => `Cartas de ${name}: ${n(count)}`,
+    shownCards: (name: string) => `Cartas de ${name}`,
+    ready: 'Listo',
+    seat: (seat: number) => `Asiento ${n(seat + 1)}`,
+    speech: {
+      mus: 'Mus',
+      corto: 'Corto',
+      paso: 'Paso',
+      envido: (amount: number) => `Envido ${n(amount)}`,
+      reenvido: (amount: number) => `Subo ${n(amount)}`,
+      quiero: 'Quiero',
+      noQuiero: 'No quiero',
+      ordago: '¡Órdago!',
+    },
+    situation: {
+      mano: 'Eres mano: hablas primero. ¿Mus o corto?',
+      saidMus: (count: number, first: string) =>
+        `${count === 1 ? `${first} dice mus` : count === 2 ? 'Dos dicen mus' : 'Los tres dicen mus'}. ¿Mus o corto?`,
+      discard: 'Elige las cartas que quieres cambiar.',
+      discardWait: 'Esperando a que descarten los demás.',
+      speak: 'Te toca hablar.',
+      envido: (name: string, amount: number) =>
+        `${name} ha envidado ${n(amount)}. Te toca responder.`,
+      reenvido: (name: string, total: number) =>
+        `${name} ha subido a ${n(total)}. Te toca responder.`,
+      ordago: (name: string) => `${name} ha echado un órdago. Te toca responder.`,
+      betAnon: (total: number) => `Hay un envite de ${n(total)}. Te toca responder.`,
+      ordagoAnon: 'Hay un órdago. Te toca responder.',
+      waiting: (name: string) => `Habla ${name}.`,
+      handOver: 'Mano terminada.',
+    },
+    actions: {
+      title: 'Tus acciones',
+      mus: 'Mus',
+      corto: 'Corto',
+      cortoEnvido: (amount: number) => `Corto y envido ${n(amount)}`,
+      discard: (count: number) =>
+        count === 1 ? 'Descartar 1 carta' : `Descartar ${n(count)} cartas`,
+      paso: 'Paso',
+      envido: (amount: number) => `Envido ${n(amount)}`,
+      quiero: 'Quiero',
+      noQuiero: 'No quiero',
+      raise: (amount: number) => `Subir ${n(amount)}`,
+      ordago: '¡Órdago!',
+      amount: 'Tantos del envite',
+    },
+    actionError: 'El servidor no aceptó esa jugada. Prueba otra vez.',
   },
   cards: {
     /** «Rey de oros», «As de copas». */
