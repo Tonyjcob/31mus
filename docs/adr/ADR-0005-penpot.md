@@ -133,8 +133,8 @@ de la mesa móvil muestra que se hace en una sesión con el espejo como base.
 
 1. [x] Tokens, colores, estilos de texto y componentes de la mesa en Penpot.
 2. [x] Mesa — Móvil (390) diseñada y aprobada por Antonio.
-3. [ ] Rehacer en Penpot la Mesa — Escritorio (requisito de H4).
+3. [x] Rehacer en Penpot la Mesa — Escritorio (aprobada por Antonio, 30/11/2026).
 4. [ ] Rehacer el resto de pantallas de Figma antes del hito que las implemente (H5, H7, H8).
 5. [ ] Diseñar los momentos de mesa que faltan (fin de mano, fin de partida, pausa, bot sustituyendo,
-       reacciones) y los iconos `icon/*`.
+       reacciones). Iconos `icon/*`: hechos.
 6. [ ] H4: volcar `31mus/Oscuro` a `packages/design-tokens`.

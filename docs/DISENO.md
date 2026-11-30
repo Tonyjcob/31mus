@@ -16,10 +16,8 @@ manda Penpot y se corrige el espejo.
 
 | Página | Contenido |
 |---|---|
-| Componentes | `Carta` (variantes Pinta: Oros, Copas, Espadas, Bastos; 80×124), `Reverso` (M 80×124, S 50×77, XS 32×50), `Botón` (Principal, Secundario, Órdago; tamaño L con volumen), `Selector de cantidad`, `Canto`, `Etiqueta Mano`, `Placa` y `Placa lateral` (Normal, Turno) |
-| Pantallas | `Mesa — Móvil (390)` y siguientes |
-
-Pendiente en Penpot: los iconos `icon/*` (siguen solo en Figma y en el espejo).
+| Componentes | `Carta` (Pinta × Tamaño: M 80×124, L 92×142), `Reverso` (M 80×124, S 50×77, XS 32×50), `Botón` (Principal, Secundario, Órdago × Tamaño: L, M con icono), `Selector de cantidad`, `Canto`, `Etiqueta Mano`, `Placa` (Normal, Turno × Móvil, Escritorio), `Placa lateral` (Normal, Turno) e iconos `icon/*` (jugar, partidas, clasificacion, aprender, perfil, ajustes, sonido, abandonar, bot, menu) |
+| Pantallas | `Mesa — Móvil (390)`, `Mesa — Escritorio (1440)` y siguientes |
 
 ## Correcciones de contraste
 
@@ -50,7 +48,7 @@ pantalla con el MCP de Penpot (CLAUDE.md §15).
 | Pantalla | Dónde | Estado |
 |---|---|---|
 | Mesa — Móvil (390) | **Penpot** | Hecha, aprobada por Antonio (30/11/2026). Falta la hoja inferior abierta |
-| Mesa — Escritorio | Figma | Aprobada por Antonio. **Rehacer en Penpot antes de H4** |
+| Mesa — Escritorio (1440) | **Penpot** | Rehecha y aprobada por Antonio (30/11/2026). Columna central de 800 px (no 820) para dejar 20 px hasta el panel |
 | Inicio | Figma | Primera versión. Rehacer en Penpot antes de H5 |
 | Jugar (pestaña Clasificatoria) | Figma | Primera versión. Rehacer en Penpot antes de H5 |
 | Buscando partida | Figma | Primera versión. Rehacer en Penpot antes de H7 |
