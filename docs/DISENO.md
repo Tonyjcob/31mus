@@ -1,24 +1,30 @@
 # Diseño de 31mus
 
-**Fuente de verdad visual:** archivo de Figma de 31mus.
-https://www.figma.com/design/4b09JnGSyK6aoi3c2ndgmz
+**Fuente de verdad visual:** archivo «31mus» de **Penpot** (design.penpot.app, cuenta de Antonio;
+id `7d3e61e0-34c6-81f6-8009-0650d9ff77ce`). Decisión en ADR-0005 (30/11/2026).
+
+**Figma (congelado):** https://www.figma.com/design/4b09JnGSyK6aoi3c2ndgmz
+Solo vale para las pantallas que aún no se han rehecho en Penpot (ver «Estado de las pantallas»).
+No se escribe en él.
 
 **Espejo en Claude (Design System):** https://claude.ai/artifact/AroynnTikzmbuAkzYN1zE3
-Mismos tokens con nombres en guion (`bg/app` → `bg-app`), normas de uso, componentes en HTML/CSS
-(`components/bundle.css`) y las pantallas Inicio y Mesa como referencia. Útil para H4 si el MCP de Figma
-no tiene llamadas disponibles.
+Mismos tokens con nombres en guion (`bg.app` → `bg-app`), normas de uso, componentes en HTML/CSS
+(`components/bundle.css`) y las pantallas Inicio y Mesa como referencia. Si no coincide con Penpot,
+manda Penpot y se corrige el espejo.
 
-## Estructura del archivo
+## Estructura del archivo de Penpot
 
 | Página | Contenido |
 |---|---|
-| Fundamentos | (reservada) Paleta, tipografía y escalas documentadas |
-| Componentes | Iconos, `Button`, `Card`, `CardBack`, `Tag`, `PlayerPlate` |
-| Pantallas | `Mesa — Escritorio (1440)` y siguientes |
+| Componentes | `Carta` (variantes Pinta: Oros, Copas, Espadas, Bastos; 80×124), `Reverso` (M 80×124, S 50×77, XS 32×50), `Botón` (Principal, Secundario, Órdago; tamaño L con volumen), `Selector de cantidad`, `Canto`, `Etiqueta Mano`, `Placa` y `Placa lateral` (Normal, Turno) |
+| Pantallas | `Mesa — Móvil (390)` y siguientes |
 
-## Correcciones de contraste (prevalecen sobre Figma)
+Pendiente en Penpot: los iconos `icon/*` (siguen solo en Figma y en el espejo).
 
-Figma todavía tiene los valores antiguos. Al implementar, usa estos:
+## Correcciones de contraste
+
+Penpot ya tiene los valores correctos. Figma todavía tiene los antiguos: si se mira una pantalla de Figma,
+usa estos:
 
 | Variable | Figma | Valor correcto |
 |---|---|---|
@@ -26,34 +32,37 @@ Figma todavía tiene los valores antiguos. Al implementar, usa estos:
 | `action/ordago` | `#E0484E` | **`#C4383E`** |
 | Texto sobre el tapete | «En juego: 5 tantos» en `text/secondary` | **Siempre `text/primary`** |
 
-## Variables
+## Tokens (conjunto `31mus/Oscuro` en Penpot)
 
-- **Color** (modo `Oscuro`): `bg/*`, `border/*`, `text/*`, `felt/*` (tapete), `action/*` (botones con volumen),
+Los nombres van con punto en Penpot (`bg.app`) y con guion en CSS (`--bg-app`).
+
+- **Color**: `bg/*`, `border/*`, `text/*`, `felt/*` (tapete), `action/*` (botones con volumen),
   `team/nosotros`, `team/ellos`, `status/up`, `status/down` (variación de ELO), `card/*`, `suit/*`.
-- **Dimensión**: `space/4…32`, `radius/sm|md|lg|table|pill`.
-- **Estilos de texto**: `Display/XL|L|M` (Bricolage Grotesque), `UI/*` (Figtree), `Card/Index`.
-- **Efectos**: `Elevation/Panel`, `Elevation/Card`.
+- **Dimensión**: `space.4…32` (4, 8, 12, 16, 20, 24, 32), `radius.sm|md|lg|table|pill`. Familias: `font.display`, `font.ui`.
+- **Estilos de texto** (librería del archivo): `Display/XL|L|M` y `UI/Score` (Bricolage Grotesque), `UI/*` (Figtree), `Card/Index`.
+- **Efectos** (aún sin token en Penpot; valores del espejo): `elevation-panel`, `elevation-card`, volumen de los botones, `felt-inner`.
 
-Al implementar (H4), volcar estas variables a `packages/design-tokens` con los mismos nombres
-(`bg/app` → `--bg-app`) y usar `figma:figma-design-to-code`.
+Al implementar (H4), volcar estos tokens a `packages/design-tokens` (`bg.app` → `--bg-app`) y leer cada
+pantalla con el MCP de Penpot (CLAUDE.md §15).
 
 ## Estado de las pantallas
 
-| Pantalla | Estado |
-|---|---|
-| Mesa — Escritorio | Hecha, aprobada por Antonio |
-| Inicio | Hecha (primera versión) |
-| Jugar (pestaña Clasificatoria) | Hecha (primera versión) |
-| Buscando partida | Hecha (primera versión) |
-| Contra bots (selector de personajes) | Hecha. Pendiente: las barras vacías de estilo casi no se ven en la tarjeta seleccionada (usar `border/subtle`) |
-| Resultado (+/− ELO) | Hecha, sin revisión visual (se alcanzó el límite del MCP) |
-| Partidas en curso (lobby) | Pendiente |
-| Sala de espera (4 asientos) | Pendiente |
-| Clasificación de temporada | Pendiente |
-| Perfil | Pendiente |
-| Login / Registro | Pendiente |
-| Tutorial | Pendiente |
-| Mesa — Móvil | Pendiente |
+| Pantalla | Dónde | Estado |
+|---|---|---|
+| Mesa — Móvil (390) | **Penpot** | Hecha, aprobada por Antonio (30/11/2026). Falta la hoja inferior abierta |
+| Mesa — Escritorio | Figma | Aprobada por Antonio. **Rehacer en Penpot antes de H4** |
+| Inicio | Figma | Primera versión. Rehacer en Penpot antes de H5 |
+| Jugar (pestaña Clasificatoria) | Figma | Primera versión. Rehacer en Penpot antes de H5 |
+| Buscando partida | Figma | Primera versión. Rehacer en Penpot antes de H7 |
+| Contra bots (selector de personajes) | Figma | Hecha. Pendiente: las barras vacías de estilo casi no se ven en la tarjeta seleccionada (usar `border.subtle`). Rehacer en Penpot antes de H4 |
+| Resultado (+/− ELO) | Figma | Sin revisión visual. Rehacer en Penpot antes de H7 |
+| Momentos de la mesa (fin de mano y recuento, fin de partida, pausa, bot sustituyendo, reacciones) | — | Pendiente (H4) |
+| Partidas en curso (lobby) | — | Pendiente |
+| Sala de espera (4 asientos) | — | Pendiente |
+| Clasificación de temporada | — | Pendiente |
+| Perfil | — | Pendiente |
+| Login / Registro | — | Pendiente |
+| Tutorial | — | Pendiente |
 
 ## Especificación de las pantallas pendientes
 
@@ -77,12 +86,8 @@ cuando hay panel lateral, 380px a la derecha. Mismos componentes y variables.
   email y contraseña, «Crear cuenta» y «Jugar como invitado».
 - **Tutorial:** la mesa con el resto de la pantalla atenuada y una tarjeta de guía junto al elemento que
   se explica («Paso 2 de 8: el mus»), con «Anterior», «Siguiente» y «Saltar tutorial».
-- **Mesa — Móvil (390×844):** barra superior con el marcador compacto y el menú; tu pareja arriba y los
-  rivales a los lados, con placas reducidas; tu mano y la barra de acciones abajo; el panel de partida y el
-  chat en una hoja inferior que se abre con un botón.
+## Por qué se dejó Figma
 
-## Límite del plan de Figma
-
-El plan Starter limita las llamadas del MCP de Figma. Se agotó durante el diseño, y Claude Code lo
-necesita en H4 para leer el diseño (`get_design_context`). Antes de H4, o se amplía el plan, o se exportan
-las pantallas como PNG a `docs/diseno/` para que Claude Code trabaje con las imágenes y con este documento.
+El plan Starter limita las llamadas del MCP de Figma (se agotaron el 25/11/2026) y no deja leer el diseño
+con `get_design_context`. Se probó «espejo + PNG» y no convenció. Penpot da lectura y escritura por su
+MCP sin pagar: ver ADR-0005.
