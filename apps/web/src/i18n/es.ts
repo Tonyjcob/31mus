@@ -147,6 +147,16 @@ export const es = {
     },
   },
   ...esPanel,
+  /** Anuncios para lectores de pantalla (Announcer, ADR-0006 §9). */
+  a11y: {
+    regions: { polite: 'Anuncios de la mesa', urgent: 'Avisos urgentes' },
+    yourTurn: 'Te toca.',
+    /** «Carlos: Envido 2 a la grande». */
+    spoken: (name: string, text: string) => `${name}: ${text}.`,
+    lance: (lance: Lance) => `${LANCE_NAMES[lance]}.`,
+    handOver: 'Fin de la mano.',
+    gameWon: (team: string, number: number) => `Juego ${n(number)} para ${team.toLowerCase()}.`,
+  },
   cards: {
     /** «Rey de oros», «As de copas». */
     name: (rank: Rank, suit: Suit) => `${RANK_NAMES[rank]} de ${suit}`,
