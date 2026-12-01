@@ -10,9 +10,9 @@ import { createSoundPlayer, type SoundSource } from './sound';
 import { soundCues } from './sound-cues';
 
 const SOURCES: Record<'shuffle' | 'deal' | 'turn', SoundSource> = {
-  shuffle: { src: '/s.ogg', volume: 0.5 },
-  deal: { src: '/d.ogg', volume: 0.6 },
-  turn: { src: '/t.ogg', volume: 0.7 },
+  shuffle: { src: ['/s.ogg', '/s.mp3'], volume: 0.5 },
+  deal: { src: ['/d.ogg'], volume: 0.6 },
+  turn: { src: ['/t.ogg'], volume: 0.7 },
 };
 
 beforeEach(() => {
@@ -32,8 +32,8 @@ describe('reproductor', () => {
     player.play('turn');
     player.play('deal');
     expect(factory.mock.calls).toEqual([
-      ['/t.ogg', 0.7],
-      ['/d.ogg', 0.6],
+      [['/t.ogg'], 0.7],
+      [['/d.ogg'], 0.6],
     ]);
     expect(play).toHaveBeenCalledTimes(3);
   });

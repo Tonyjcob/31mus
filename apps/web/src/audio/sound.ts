@@ -13,10 +13,11 @@ export interface Playable {
   play(): unknown;
 }
 
-export type SoundFactory = (src: string, volume: number) => Playable;
+export type SoundFactory = (src: readonly string[], volume: number) => Playable;
 
 export interface SoundSource {
-  readonly src: string;
+  /** Formatos alternativos del mismo sonido; Howler usa el primero que el navegador sepa tocar. */
+  readonly src: readonly string[];
   readonly volume: number;
 }
 
@@ -24,7 +25,7 @@ export interface SoundPlayer {
   play(name: SoundName): void;
 }
 
-const howl: SoundFactory = (src, volume) => new Howl({ src: [src], volume, preload: true });
+const howl: SoundFactory = (src, volume) => new Howl({ src: [...src], volume, preload: true });
 
 export function createSoundPlayer(
   sources: Readonly<Record<SoundName, SoundSource>>,
