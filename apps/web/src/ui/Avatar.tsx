@@ -1,6 +1,6 @@
 // Avatar provisional con iniciales (CLAUDE.md §12: el creador de avatares llega en la Fase 2).
 // En las placas lleva el color de la pareja y la inicial en tinta; en los personajes, su color de
-// retrato y las iniciales en claro. Un bot lleva el icono de bot. Es decorativo: el nombre está al lado.
+// retrato y las iniciales en claro u oscuro, según el fondo (oros lleva tinta). Un bot lleva el icono de bot. Es decorativo: el nombre está al lado.
 import styles from './Avatar.module.css';
 import { cx } from './cx';
 import { Icon } from './icons';
@@ -14,8 +14,15 @@ export type AvatarProps =
   /** Sin persona: el bot neutro (`bot`) o «Al azar» (`azar`). */
   | { readonly size: AvatarSize; readonly icon: 'bot' | 'azar' }
   | { readonly size: AvatarSize; readonly initials: string; readonly side: Side }
-  /** `color`: una variable de token, p. ej. `var(--suit-bastos)`. */
-  | { readonly size: AvatarSize; readonly initials: string; readonly color: string };
+  | ({ readonly size: AvatarSize } & Portrait);
+
+/** Retrato de un personaje: `color` es una variable de token, p. ej. `var(--suit-bastos)`, e `ink`
+ * el tono de las iniciales que contrasta con él. */
+export interface Portrait {
+  readonly initials: string;
+  readonly color: string;
+  readonly ink: 'light' | 'dark';
+}
 
 export function Avatar(props: AvatarProps) {
   const sizeClass = styles[`s${String(props.size)}`];
@@ -35,7 +42,7 @@ export function Avatar(props: AvatarProps) {
   }
   return (
     <span
-      className={cx(styles.avatar, sizeClass, styles.persona)}
+      className={cx(styles.avatar, sizeClass, styles.persona, styles[props.ink])}
       style={{ background: props.color }}
       aria-hidden="true"
     >

@@ -54,8 +54,12 @@
   color: var(--card-ink);
 }
 
-.persona {
+.persona.light {
   color: var(--card-face);
+}
+
+.persona.dark {
+  color: var(--card-ink);
 }
 
 .bot {

@@ -10,6 +10,7 @@ afterEach(cleanup);
 const LOOK: PersonaLook = {
   initials: 'EA',
   color: 'var(--suit-bastos)',
+  ink: 'light',
   style: 'Conservador',
   description: 'No se tira un farol ni a tiros.',
 };
@@ -74,7 +75,7 @@ describe('SeatSlot', () => {
       <SeatSlot
         seatRole="Compañero"
         name="El Abuelo"
-        portrait={{ initials: 'EA', color: 'var(--suit-bastos)' }}
+        portrait={{ initials: 'EA', color: 'var(--suit-bastos)', ink: 'light' }}
         onSelect={onSelect}
       />,
     );

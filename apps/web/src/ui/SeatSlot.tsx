@@ -2,7 +2,7 @@
 // `Hueco compacto` en móvil). Al pulsarlo se elige quién se sienta ahí; mientras tanto está en
 // «Eligiendo…» con el borde oro. Su nombre accesible lleva el papel: «Compañero: El Abuelo».
 import { es } from '../i18n/es';
-import { Avatar, type AvatarProps } from './Avatar';
+import { Avatar, type AvatarProps, type Portrait } from './Avatar';
 import { cx } from './cx';
 import styles from './SeatSlot.module.css';
 
@@ -11,8 +11,7 @@ export interface SeatSlotProps {
   readonly seatRole: string;
   readonly name: string;
   /** Retrato: iniciales y color del personaje, o el icono del bot neutro o del azar. */
-  readonly portrait:
-    { readonly initials: string; readonly color: string } | { readonly icon: 'bot' | 'azar' };
+  readonly portrait: Portrait | { readonly icon: 'bot' | 'azar' };
   readonly choosing?: boolean;
   readonly compact?: boolean;
   readonly onSelect?: () => void;

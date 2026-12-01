@@ -26,8 +26,8 @@ function occupant(
   const persona = pick === null ? undefined : personas.find((p) => p.id === pick);
   if (persona === undefined) return { name: es.bots.random, portrait: { icon: 'azar' } };
   if (persona.neutral) return { name: persona.name, portrait: { icon: 'bot' } };
-  const { initials, color } = lookOf(persona);
-  return { name: persona.name, portrait: { initials, color } };
+  const { initials, color, ink } = lookOf(persona);
+  return { name: persona.name, portrait: { initials, color, ink } };
 }
 
 export function SeatSlots({ state, personas, compact, onChoose }: SeatSlotsProps) {

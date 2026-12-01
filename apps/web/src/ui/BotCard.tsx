@@ -7,7 +7,7 @@ import { useId } from 'react';
 import { PERSONA_BAR_MAX, type PersonaCard } from '@31mus/shared';
 
 import { es } from '../i18n/es';
-import { Avatar } from './Avatar';
+import { Avatar, type Portrait } from './Avatar';
 import styles from './BotCard.module.css';
 import { Chip } from './Chip';
 import { cx } from './cx';
@@ -16,10 +16,7 @@ export type Trait = keyof PersonaCard['bars'];
 const TRAITS = ['faroles', 'envites', 'ordagos'] as const satisfies readonly Trait[];
 
 /** Lo que el selector pinta de un personaje: retrato, estilo y texto (Penpot, D22). */
-export interface PersonaLook {
-  readonly initials: string;
-  /** Variable de token del retrato, p. ej. `var(--suit-bastos)`. */
-  readonly color: string;
+export interface PersonaLook extends Portrait {
   readonly style: string;
   readonly description: string;
 }
@@ -68,7 +65,7 @@ export function BotCard({ name, look, bars, chosen = false, seatedAs, onSelect }
         </span>
       )}
       <span className={cx(styles.head, styles.dim)}>
-        <Avatar size={72} initials={look.initials} color={look.color} />
+        <Avatar size={72} initials={look.initials} color={look.color} ink={look.ink} />
         <span className={styles.title}>
           <span id={`${id}-name`} className={styles.name}>
             {name}

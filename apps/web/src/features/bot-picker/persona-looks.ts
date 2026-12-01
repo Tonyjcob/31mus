@@ -4,15 +4,16 @@
 import type { PersonaCard } from '@31mus/shared';
 
 import { es } from '../../i18n/es';
+import type { Portrait } from '../../ui/Avatar';
 import type { PersonaLook } from '../../ui/BotCard';
 
-const PORTRAITS: Record<string, { readonly initials: string; readonly color: string } | undefined> =
-  {
-    abuelo: { initials: 'EA', color: 'var(--suit-bastos)' },
-    faraona: { initials: 'LF', color: 'var(--suit-copas)' },
-    pollo: { initials: 'EP', color: 'var(--suit-oros)' },
-    rosario: { initials: 'DR', color: 'var(--suit-espadas)' },
-  };
+const PORTRAITS: Record<string, Portrait | undefined> = {
+  abuelo: { initials: 'EA', color: 'var(--suit-bastos)', ink: 'light' },
+  faraona: { initials: 'LF', color: 'var(--suit-copas)', ink: 'light' },
+  // Sobre el oro claro, las iniciales van en tinta (Penpot: #1B1F1C).
+  pollo: { initials: 'EP', color: 'var(--suit-oros)', ink: 'dark' },
+  rosario: { initials: 'DR', color: 'var(--suit-espadas)', ink: 'light' },
+};
 
 /** «Doña Rosario» → «DR». */
 export function initialsOf(name: string): string {
@@ -30,6 +31,7 @@ export function lookOf(persona: PersonaCard): PersonaLook {
   return {
     initials: portrait?.initials ?? initialsOf(persona.name),
     color: portrait?.color ?? 'var(--action-secondary)',
+    ink: portrait?.ink ?? 'light',
     style: text?.style ?? '',
     description: text?.description ?? persona.description,
   };
