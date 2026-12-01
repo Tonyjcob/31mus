@@ -1,0 +1,60 @@
+/* `Acciones` de Penpot: botones L con 10 px entre ellos y la frase de situación debajo. */
+.bar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-12);
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  /* Hueco para el volumen de los botones (5 px por debajo). */
+  padding-bottom: 5px;
+}
+
+.desktop .rows {
+  flex-direction: row;
+  gap: 10px;
+  /* Alto de un botón L más su volumen: las placas del tapete no saltan al acabar tu turno. */
+  min-height: calc(52px + 5px);
+}
+
+.rows:empty {
+  display: none;
+}
+
+.desktop .rows:empty {
+  display: flex;
+}
+
+.situation {
+  color: var(--text-primary);
+  font: var(--type-ui-body-strong);
+  letter-spacing: var(--type-ui-body-strong-tracking);
+  text-align: center;
+}
+
+/* Móvil: dos filas a todo el ancho; responder a partes iguales y subir con el selector fijo. */
+.mobile {
+  align-items: stretch;
+}
+
+.mobile .row > * {
+  flex: 1 1 0;
+}
+
+.mobile .raise {
+  gap: var(--space-8);
+}
+
+.mobile .raise > [role='group'] {
+  flex: none;
+}

@@ -11,3 +11,8 @@ allowBuilds:
   esbuild: true
   # Acelerador nativo opcional de msgpackr (lo usa Colyseus); sin él funciona en JS puro.
   msgpackr-extract: false
+
+# Parches de seguridad en dependencias transitivas (se quitan cuando la directa ya los traiga).
+overrides:
+  # GHSA-ghv9-86vm-4v8m: inyección de órdenes en Windows; llega vía eslint.
+  cross-spawn: ^7.1.2

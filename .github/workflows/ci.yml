@@ -49,6 +49,9 @@ jobs:
       - name: Build
         run: pnpm build
 
+      - name: Integración web ↔ servidor de juego (ADR-0006 §11)
+        run: pnpm test:integration
+
       - name: Auditoría de dependencias
         run: pnpm audit --audit-level=high
 

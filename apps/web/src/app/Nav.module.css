@@ -1,0 +1,90 @@
+/* Medidas de `Navegación` en las pantallas de escritorio de Penpot. */
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 200px;
+  height: 100dvh;
+  padding: var(--space-20) var(--space-12);
+  background: var(--bg-panel);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  height: 56px;
+  padding: 0 var(--space-12) var(--space-20);
+  color: var(--text-primary);
+  font: var(--type-display-l);
+  letter-spacing: var(--type-display-l-tracking);
+}
+
+.brandShort {
+  display: none;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bottom {
+  margin-top: auto;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  height: 44px;
+  padding: 10px var(--space-12);
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  font: var(--type-ui-body-strong);
+  letter-spacing: var(--type-ui-body-strong-tracking);
+  text-decoration: none;
+}
+
+a.item:hover {
+  background: var(--bg-raised);
+}
+
+.active,
+a.active:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.disabled {
+  cursor: not-allowed;
+}
+
+/* 1024–1279 px: solo iconos. */
+@media (width < 1280px) {
+  .nav {
+    width: 72px;
+  }
+
+  .brand {
+    justify-content: center;
+    padding: 0 0 var(--space-20);
+  }
+
+  .brandFull,
+  .label {
+    display: none;
+  }
+
+  .brandShort {
+    display: inline;
+  }
+
+  .item {
+    justify-content: center;
+    padding: 10px;
+  }
+}

@@ -1,0 +1,20 @@
+.spectators {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+.count,
+.rule {
+  margin: 0;
+  font: var(--type-ui-caption);
+  letter-spacing: var(--type-ui-caption-tracking);
+}
+
+.count {
+  color: var(--text-secondary);
+}
+
+.rule {
+  color: var(--text-tertiary);
+}

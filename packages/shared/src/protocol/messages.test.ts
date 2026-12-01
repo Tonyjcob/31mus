@@ -65,6 +65,20 @@ describe('personajes de los bots al crear', () => {
     ).toBe(false);
   });
 
+  it('un rival a null se sortea; los null no cuentan como repetidos', () => {
+    const bots = { partner: 'abuelo', rivals: [null, 'pollo'] };
+    expect(createRoomOptionsSchema.parse({ mode: 'solo', bots }).bots).toEqual(bots);
+    expect(
+      createRoomOptionsSchema.safeParse({ mode: 'solo', bots: { rivals: [null, null] } }).success,
+    ).toBe(true);
+    expect(
+      createRoomOptionsSchema.safeParse({
+        mode: 'solo',
+        bots: { partner: 'pollo', rivals: [null, 'pollo'] },
+      }).success,
+    ).toBe(false);
+  });
+
   it('duo_vs_bots: rivales sí, compañero no; 2v2: ningún bot', () => {
     expect(
       createRoomOptionsSchema.safeParse({ mode: 'duo_vs_bots', bots: { rivals: ['a', 'b'] } })

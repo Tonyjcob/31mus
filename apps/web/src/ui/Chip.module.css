@@ -1,0 +1,42 @@
+/* Etiquetas de Penpot: `Etiqueta Mano`, «Listo», «Bot», estilo y papel del personaje. */
+.chip,
+.mano {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  border-radius: var(--radius-sm);
+  font: var(--type-ui-caption);
+  letter-spacing: var(--type-ui-caption-tracking);
+  white-space: nowrap;
+}
+
+.chip {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.S {
+  padding: 1px 6px;
+}
+
+.M {
+  padding: 2px 6px;
+}
+
+.L {
+  padding: var(--space-4) var(--space-8);
+}
+
+.sunken {
+  background: var(--bg-app);
+}
+
+.muted {
+  color: var(--text-secondary);
+}
+
+.mano {
+  padding: 1px 6px;
+  background: var(--action-primary);
+  color: var(--action-on-primary);
+}

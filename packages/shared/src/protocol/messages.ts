@@ -1,6 +1,6 @@
 // Contrato cliente ↔ servidor de juego (ADR-0004 §1 y §7).
-// Lo que envía el cliente se valida con estos esquemas; lo que envía el servidor solo se tipa:
-// el servidor lo construye a partir del motor y el cliente confía en él.
+// Lo que envía el cliente se valida con estos esquemas. Lo que envía el servidor se tipa aquí y
+// el cliente web lo valida con `server-messages.ts` (ADR-0006 §1).
 import type { Action, GameEvent, PlayerView, Seat } from '@31mus/engine';
 import { z } from 'zod';
 
@@ -37,15 +37,16 @@ export const MUS_ROOM_NAME = 'mus';
 
 /**
  * Personajes de los bots, elegidos al crear la sala (CLAUDE.md §7): los dos rivales y, en `solo`,
- * el compañero. Lo que no se elige se sortea. No se puede repetir personaje en una mesa.
+ * el compañero. Lo que no se elige se sortea: un rival a `null` sale por sorteo aunque el otro esté
+ * elegido. No se puede repetir personaje en una mesa.
  */
 export const botChoiceSchema = z
   .strictObject({
     partner: personaIdSchema.optional(),
-    rivals: z.tuple([personaIdSchema, personaIdSchema]).optional(),
+    rivals: z.tuple([personaIdSchema.nullable(), personaIdSchema.nullable()]).optional(),
   })
   .refine(({ partner, rivals = [] }) => {
-    const ids = partner === undefined ? rivals : [partner, ...rivals];
+    const ids = [partner, ...rivals].filter((id) => id !== undefined && id !== null);
     return new Set(ids).size === ids.length;
   }, 'Personaje repetido');
 export type BotChoice = z.output<typeof botChoiceSchema>;

@@ -1,0 +1,15 @@
+.shell {
+  display: flex;
+  min-height: 100dvh;
+}
+
+.shell > nav {
+  position: sticky;
+  top: 0;
+  flex: none;
+}
+
+.content {
+  flex: 1;
+  min-width: 0;
+}

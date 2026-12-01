@@ -1,0 +1,103 @@
+/* Medidas del componente `Tarjeta de bot` de Penpot. */
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-12);
+  width: 100%;
+  min-height: 240px;
+  padding: var(--space-20);
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--bg-panel);
+  text-align: left;
+}
+
+.card:hover {
+  background: var(--bg-raised);
+}
+
+.chosen,
+.chosen:hover {
+  background: var(--bg-hover);
+  box-shadow: inset 0 0 0 2px var(--action-primary);
+}
+
+/* En la mesa: todo atenuado menos la etiqueta del papel. */
+.seated .dim {
+  opacity: 0.5;
+}
+
+.seat {
+  position: absolute;
+  top: var(--space-20);
+  right: var(--space-20);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+}
+
+.title {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.name {
+  color: var(--text-primary);
+  font: var(--type-display-m);
+  letter-spacing: var(--type-display-m-tracking);
+}
+
+.description {
+  color: var(--text-secondary);
+  font: var(--type-ui-body);
+  letter-spacing: var(--type-ui-body-tracking);
+}
+
+.traits {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.trait {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.traitLabel {
+  width: 64px;
+  color: var(--text-tertiary);
+  font: var(--type-ui-caption);
+  letter-spacing: var(--type-ui-caption-tracking);
+}
+
+.bars {
+  display: flex;
+  gap: var(--space-4);
+}
+
+.bar {
+  width: 28px;
+  height: 6px;
+  border-radius: 3px;
+}
+
+.full {
+  background: var(--action-primary);
+}
+
+.empty {
+  background: var(--border-subtle);
+}
+
+.emptyChosen {
+  background: var(--bg-app);
+}

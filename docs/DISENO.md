@@ -38,9 +38,9 @@ Los nombres van con punto en Penpot (`bg.app`) y con guion en CSS (`--bg-app`).
   `team/nosotros`, `team/ellos`, `status/up`, `status/down` (variación de ELO), `card/*`, `suit/*`.
 - **Dimensión**: `space.4…32` (4, 8, 12, 16, 20, 24, 32), `radius.sm|md|lg|table|pill`. Familias: `font.display`, `font.ui`.
 - **Estilos de texto** (librería del archivo): `Display/XL|L|M` y `UI/Score` (Bricolage Grotesque), `UI/*` (Figtree), `Card/Index`.
-- **Efectos** (aún sin token en Penpot; valores del espejo): `elevation-panel`, `elevation-card`, volumen de los botones, `felt-inner`.
+- **Efectos** (aún sin token en Penpot; se copian de las sombras de sus componentes): `elevation.card|panel|float|sheet`, `volume.primary|secondary|ordago.l|m` (volumen de los botones) y `felt.inner`.
 
-Al implementar (H4), volcar estos tokens a `packages/design-tokens` (`bg.app` → `--bg-app`) y leer cada
+Volcados en H4 a `packages/design-tokens/src/penpot/31mus-oscuro.json`; el build genera `tokens.css` (`bg.app` → `--bg-app`). Al cambiar un token en Penpot, volver a exportarlo. Leer cada
 pantalla con el MCP de Penpot (CLAUDE.md §15).
 
 ## Estado de las pantallas

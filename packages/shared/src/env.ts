@@ -50,6 +50,18 @@ export const webEnvSchema = z.object({
 });
 export type WebEnv = z.output<typeof webEnvSchema>;
 
+/**
+ * Variables que ve el navegador (Vite solo expone las `VITE_*`, ADR-0006 §1). No pueden llevar
+ * secretos: acaban en el JavaScript público.
+ */
+export const webClientEnvSchema = z.object({
+  VITE_GAME_URL: z.preprocess(
+    emptyAsUndefined,
+    z.url({ protocol: /^https?$/ }).default(`http://${DEFAULT_HOST}:${String(DEFAULT_GAME_PORT)}`),
+  ),
+});
+export type WebClientEnv = z.output<typeof webClientEnvSchema>;
+
 export type EnvSource = Readonly<Record<string, string | undefined>>;
 
 /**

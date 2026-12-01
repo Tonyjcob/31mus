@@ -1,0 +1,52 @@
+/* Barra superior móvil de Penpot: 64 px, marcador a la izquierda, botones de 46 px a la derecha. */
+.bar {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-8);
+  height: 64px;
+}
+
+.buttons {
+  display: flex;
+  gap: var(--space-8);
+}
+
+.menuButton {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--bg-raised);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.menuButton:hover {
+  background: var(--bg-hover);
+}
+
+.popover,
+.menu {
+  position: absolute;
+  top: calc(100% + var(--space-8));
+  right: 0;
+  z-index: 15;
+}
+
+.popover {
+  left: 0;
+}
+
+.menu {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-12);
+  border-radius: var(--radius-md);
+  background: var(--bg-raised);
+  box-shadow: var(--elevation-float);
+}

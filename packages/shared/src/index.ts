@@ -5,9 +5,10 @@ export {
   apiEnvSchema,
   gameEnvSchema,
   parseEnv,
+  webClientEnvSchema,
   webEnvSchema,
 } from './env.js';
-export type { ApiEnv, EnvSource, GameEnv, WebEnv } from './env.js';
+export type { ApiEnv, EnvSource, GameEnv, WebClientEnv, WebEnv } from './env.js';
 export { actionSchema, betActionSchema, cardSchema, seatSchema } from './protocol/actions.js';
 export {
   chatTextSchema,
@@ -17,3 +18,4 @@ export {
   userIdSchema,
 } from './protocol/text.js';
 export * from './protocol/messages.js';
+export * from './protocol/server-messages.js';

@@ -1,0 +1,75 @@
+/* `Pestañas` de Penpot: tres pestañas iguales de 44 px; la elegida con subrayado oro de 3 px. */
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  flex: none;
+}
+
+.desktop {
+  height: 44px;
+  background: var(--bg-raised);
+}
+
+.mobile {
+  height: 48px;
+}
+
+.tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 0;
+  background: none;
+  color: var(--text-secondary);
+  font: var(--type-ui-label);
+  letter-spacing: var(--type-ui-label-tracking);
+  cursor: pointer;
+}
+
+.tab:hover {
+  color: var(--text-primary);
+}
+
+.active {
+  color: var(--text-primary);
+}
+
+.active::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: var(--action-primary);
+  content: '';
+}
+
+/* En móvil el subrayado es una píldora más corta, como en la hoja de Penpot. */
+.mobile .active::after {
+  right: 18%;
+  left: 18%;
+  border-radius: var(--radius-pill);
+}
+
+.count {
+  color: inherit;
+}
+
+.mobile .count {
+  color: var(--text-tertiary);
+  font: var(--type-ui-caption);
+}
+
+/* Mensajes sin leer: píldora oro (Penpot móvil). */
+.mobile .unread {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  background: var(--action-primary);
+  color: var(--action-on-primary);
+}

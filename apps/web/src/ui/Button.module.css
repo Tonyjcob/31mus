@@ -1,0 +1,78 @@
+/* Medidas del componente `Botón` de Penpot. El volumen es el efecto `volume.*` (borde inferior). */
+.button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  border: 0;
+  border-radius: var(--radius-md);
+  white-space: nowrap;
+  transition: transform 80ms ease-out;
+}
+
+.L {
+  height: 52px;
+  padding: 14px var(--space-24);
+  font: var(--type-ui-button-l);
+  letter-spacing: var(--type-ui-button-l-tracking);
+}
+
+.M {
+  height: 42px;
+  padding: 10px 18px;
+  font: var(--type-ui-button-m);
+  letter-spacing: var(--type-ui-button-m-tracking);
+}
+
+.wide {
+  width: 100%;
+}
+
+.primary {
+  background: var(--action-primary);
+  color: var(--action-on-primary);
+}
+
+.primary.L {
+  box-shadow: var(--volume-primary-l);
+}
+
+.primary.M {
+  box-shadow: var(--volume-primary-m);
+}
+
+.secondary {
+  background: var(--action-secondary);
+  color: var(--text-primary);
+}
+
+.secondary.L {
+  box-shadow: var(--volume-secondary-l);
+}
+
+.secondary.M {
+  box-shadow: var(--volume-secondary-m);
+}
+
+.ordago {
+  background: var(--action-ordago);
+  color: var(--text-primary);
+}
+
+.ordago.L {
+  box-shadow: var(--volume-ordago-l);
+}
+
+.ordago.M {
+  box-shadow: var(--volume-ordago-m);
+}
+
+/* Al pulsar, el botón baja un poco sobre su volumen. */
+.button:active:not(:disabled) {
+  transform: translateY(2px);
+}
+
+.button:disabled {
+  opacity: 0.5;
+}

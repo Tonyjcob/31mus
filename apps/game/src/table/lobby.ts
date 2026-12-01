@@ -134,7 +134,7 @@ export class Lobby {
     /* v8 ignore next -- `isReady` garantiza al menos un humano. */
     if (humanSeat === undefined) return plan;
     const rivals = free.filter((seat) => teamOf(seat) !== teamOf(humanSeat));
-    rivals.forEach((seat, index) => plan.set(seat, choice.rivals?.[index]));
+    rivals.forEach((seat, index) => plan.set(seat, choice.rivals?.[index] ?? undefined));
     if (free.includes(partnerOf(humanSeat))) plan.set(partnerOf(humanSeat), choice.partner);
     return plan;
   }

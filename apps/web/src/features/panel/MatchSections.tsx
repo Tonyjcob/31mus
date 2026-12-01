@@ -1,0 +1,113 @@
+// Secciones de la pestaña Partida (Penpot: `Lances`, `Historial` y `Recuento` del panel).
+import type { Seat } from '@31mus/engine';
+import { useId } from 'react';
+
+import { es } from '../../i18n/es';
+import { cx } from '../../ui/cx';
+import { HandScore } from '../../ui/Scoreboard';
+import { seatName } from '../table/table-model';
+import type { TableView } from '../table/use-table-view';
+import styles from './MatchSections.module.css';
+import { historyLines, lanceRows } from './panel-model';
+import { handTally, recountRows } from './recount-model';
+
+export function LancesList({ view, room, timeline }: TableView) {
+  const titleId = useId();
+  const rows = lanceRows(view, room, timeline);
+  return (
+    <section aria-labelledby={titleId} className={styles.section}>
+      <header className={styles.header}>
+        <h2 id={titleId} className={styles.title}>
+          {es.panel.lances}
+        </h2>
+        <span className={styles.caption}>{es.panel.manoOf(seatName(room, view.mano))}</span>
+      </header>
+      <ol className={styles.lances}>
+        {rows.map((row) => (
+          <li
+            key={row.lance}
+            aria-current={row.state === 'current' ? 'step' : undefined}
+            className={cx(styles.lance, styles[row.state])}
+          >
+            <span className={styles.dot} aria-hidden="true" />
+            <span className={styles.lanceName}>{es.table.lance(row.lance)}</span>
+            <span className={styles.status}>{row.status}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+export function History({ view, room, timeline, anchor }: TableView) {
+  const titleId = useId();
+  const lines = historyLines(timeline, room, anchor, view.mano);
+  return (
+    <section aria-labelledby={titleId} className={styles.section}>
+      <h2 id={titleId} className={styles.title}>
+        {es.panel.history}
+      </h2>
+      {lines.length === 0 ? (
+        <p className={styles.tableLine}>{es.history.empty}</p>
+      ) : (
+        <ol className={styles.history}>
+          {lines.map(({ id, speaker, text }) => (
+            <li key={id} className={speaker === null ? styles.tableLine : styles.line}>
+              {speaker !== null && (
+                <span className={cx(styles.speaker, styles[speaker.side])}>{speaker.name} </span>
+              )}
+              {text}
+            </li>
+          ))}
+        </ol>
+      )}
+    </section>
+  );
+}
+
+/** Recuento por lance y marcador antes y después (fin de mano). */
+export function Recount({
+  view,
+  room,
+  timeline,
+  anchor,
+  withTally = true,
+}: TableView & { readonly withTally?: boolean }) {
+  const titleId = useId();
+  const rows = recountRows(view, room, timeline, anchor);
+  const tally = withTally ? handTally(view, timeline, anchor) : null;
+  return (
+    <>
+      {tally !== null && <HandScore before={tally.before} after={tally.after} />}
+      <section aria-labelledby={titleId} className={styles.section}>
+        <h2 id={titleId} className={styles.title}>
+          {es.panel.recount}
+        </h2>
+        <ol className={styles.recount}>
+          {rows.map((row) => (
+            <li key={row.lance} className={styles.recountRow}>
+              <span className={styles.recountLance}>{es.table.lance(row.lance)}</span>
+              <span className={styles.recountDetail}>{row.detail}</span>
+              <span className={styles.recountPoints}>
+                {row.points.map(({ side, points }) => (
+                  <span key={side} className={cx(styles.points, styles[side])}>
+                    <span className={styles.teamDot} aria-hidden="true" />
+                    <span aria-hidden="true">+{points}</span>
+                    <span className="visually-hidden">
+                      {es.recount.points(points, es.score[side === 'nosotros' ? 'us' : 'them'])}
+                    </span>
+                  </span>
+                ))}
+              </span>
+            </li>
+          ))}
+        </ol>
+      </section>
+    </>
+  );
+}
+
+/** Nombre de un asiento en las listas de fin de mano: «Tú» para el propio. */
+export function listName(table: TableView, seat: Seat): string {
+  return seat === table.yourSeat ? es.table.you : seatName(table.room, seat);
+}

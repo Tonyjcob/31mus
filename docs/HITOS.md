@@ -8,7 +8,7 @@
 
 ## Decisiones de producto
 
-D1–D9 confirmadas el 19 y el 20/11/2026; D10–D16, el 23/11/2026; D17–D22, el 24/11/2026. Criterio para las reglas: **reglamentos
+D1–D9 confirmadas el 19 y el 20/11/2026; D10–D16, el 23/11/2026; D17–D22, el 24/11/2026; D23–D27, el 30/11/2026; D28–D29, el 1/12/2026. Criterio para las reglas: **reglamentos
 oficiales** (FEM y La Federación; Las40 como referencia online), no costumbres de mesa.
 
 | # | Decisión | Resuelto |
@@ -31,11 +31,17 @@ oficiales** (FEM y La Federación; Las40 como referencia online), no costumbres 
 | D16 | Fin de mano | **Los cuatro enseñan todas sus cartas** (LaFed art. 69), también con órdago aceptado. Grande y chica en paso: 1 tanto al ganador en el recuento |
 | D17 | Espectadores al final de la mano | Ven las cartas que enseñan los cuatro (D16), igual que los jugadores. Antes del fin de mano, ninguna carta (24/11/2026) |
 | D18 | Persistencia del log de manos | `game` escribe directamente en PostgreSQL mediante un paquete de BD compartido con `api` (`packages/db`, H6); cambia las reglas de dependencias de CLAUDE.md §4. En H3, memoria y ficheros (ADR-0004) |
-| D19 | Pausa entre manos | La siguiente mano empieza sola a los 8 s, sin botón «listo» |
+| D19 | Pausa entre manos | La siguiente mano empieza sola a los 8 s, sin botón «listo». Desde H4.1 la pausa depende del recuento (D29) |
 | D20 | Sala sin humanos conectados | La partida se pausa; si nadie vuelve en 10 min, se cierra y se guarda como abandonada. Con al menos un humano, los bots juegan por los ausentes (D7) |
 | D21 | Chat, reacciones y salas privadas | Reacciones 👏 😂 😮 😡 🔥 👍 👎 🤔; chat 5 mensajes / 10 s; reacciones 3 / 5 s; código de 6 caracteres sin 0/O/1/I/L; 5 intentos fallidos por minuto |
 | D22 | Personajes sorteados | Los bots que no se eligen se sortean solo entre los 4 personajes con nombre. El neutro («Bot») se puede elegir, pero no sale por sorteo: es el que sustituye a quien se va (D7) |
 | D23 | Herramienta de diseño | **Penpot** sustituye a Figma como fuente de verdad visual (ADR-0005). Figma queda congelado hasta rehacer sus pantallas en Penpot. Claude puede escribir en el archivo de Penpot cuando Antonio lo pide; Antonio aprueba cada pantalla (30/11/2026) |
+| D24 | Cartas en H4 | Se usan las **cartas propias diseñadas en Penpot** (índice y pinta en SVG), no una baraja de terceros: no hay licencia que cumplir. La baraja definitiva y el reverso con la marca llegan en E4 (30/11/2026) |
+| D25 | Indicador de turno | **Borde oro en la placa y reloj numérico** con la cuenta atrás (`deadline` del servidor), como en Penpot. Sustituye al «anillo de cuenta atrás» alrededor del avatar (30/11/2026) |
+| D26 | Sonidos de H4 | Un pack **CC0** (p. ej. los sonidos de casino de Kenney). Antes de descargarlo se pide permiso a Antonio y se verifica la licencia, que queda en `assets/sounds/LICENSE.md` (30/11/2026) |
+| D27 | Navegación en H4 | Solo funciona **Jugar → Contra bots** (modo solo). Las demás entradas de la navegación se ven, pero desactivadas hasta su hito (30/11/2026) |
+| D28 | Recuento al final de la mano | **Paso a paso y en orden**: grande → chica → pares → juego o punto, saltando los que no se juegan. En cada paso se resaltan las cartas ganadoras, una frase explica el resultado y el marcador suma en ese momento. Quién gana y cuánto lo dice el servidor; la web no lo calcula. Para en el lance que cierra el juego (1/12/2026) |
+| D29 | Pausa entre manos con recuento | Sustituye los 8 s fijos de D19: unos **3 s + 2 s por lance que se cuenta**, con un máximo de unos 11 s. «Ver todo» salta la secuencia solo en la pantalla de quien lo pulsa, sin adelantar la mano (1/12/2026) |
 
 ---
 
@@ -201,20 +207,83 @@ Diseño en `docs/adr/ADR-0004-servidor-de-juego.md` (aceptado el 24/11/2026).
   sesión de quien juega una partida en curso.
 - Sigue pendiente comprobar contra humanos lo poco que quieren los bots (deuda de H2): pasa a H5.
 
-### ⬜ H4 · Mesa jugable (`apps/web`, parte 1)
+### ✅ H4 · Mesa jugable (`apps/web`, parte 1)
 **Requisito previo:** pantallas de mesa (escritorio y móvil) y selector de bots aprobados por Antonio en Penpot
 (D23). Primero: volcar los tokens de Penpot (`31mus/Oscuro`) a `packages/design-tokens`. Leer cada pantalla
 con el MCP de Penpot (CLAUDE.md §15).
 
 Mesa cenital responsive: mano propia, compañero y rivales, fases y lances. Panel de acciones
 alimentado por `legalActions`, envites con bocadillo y panel central, amarracos con marcador
-numérico, anillo de turno, chat y reacciones flotantes, y revelado y recuento al final de la mano.
-Sonidos (barajar, repartir, turno) y botón de silencio. Tema oscuro según Penpot,
-y la baraja libre ya integrada con su licencia verificada. Selector de personajes de bot para el modo solo.
+numérico, borde y reloj de turno (D25), chat y reacciones flotantes, y revelado y recuento al final de la mano.
+Sonidos CC0 (barajar, repartir, turno; D26) y botón de silencio. Tema oscuro según Penpot,
+con las cartas propias de Penpot (D24). Selector de personajes de bot para el modo solo. Solo está activa
+la entrada Jugar → Contra bots (D27).
+Diseño en `docs/adr/ADR-0006-cliente-web.md` (aceptado el 30/11/2026).
 
 **DoD**
 - Modo **solo** jugable de principio a fin en escritorio y en móvil.
 - Navegable con el teclado, con anuncios `aria-live` y `prefers-reduced-motion` respetado.
+
+**Notas de cierre (1/12/2026, pendiente de la revisión de Antonio)**
+- DoD verificada:
+  - `pnpm --filter @31mus/web test:integration` juega una partida `solo` entera con el cliente y el
+    store reales contra el servidor (`serve:test`), y recupera el asiento tras recargar a mitad de mano.
+  - En el navegador, una partida completa contra bots en móvil (390 px): tres juegos, 79 jugadas,
+    fin de partida y «Otra partida». En escritorio (1440 px), manos completas con sonidos, chat,
+    reacciones y fin de mano. Sin errores en la consola.
+  - Teclado: todo se alcanza con Tab en orden lógico y con foco visible; Escape cierra hojas, menú,
+    reacciones y el diálogo de fin de partida, y el foco vuelve a quien los abrió.
+  - `aria-live`: dos regiones `role="log"` (lances, envites y resultados; «Te toca»; fin de juego y de
+    partida como urgentes). `prefers-reduced-motion` anula animaciones y transiciones (`global.css`).
+- 178 tests en `web` (cobertura 95,3 % de sentencias) y 2 de integración. Diseño en ADR-0006;
+  arquitectura en `docs/ARQUITECTURA.md` §10.
+- Auditoría WCAG 2.2 AA (selector y mesa, 1440 y 390 px): contraste de texto y controles en verde
+  salvo lo que pide decisión de diseño (deuda). Arreglado: iniciales de El Pollo en tinta oscura como
+  en Penpot (2,3:1 → AA), región principal y h1 en la mesa, Escape en el menú móvil y zona táctil de
+  24 px en el asa de las hojas.
+- `/code-review` de la rama: tres errores reales, los tres corregidos con su test.
+  - El aviso «X se ha desconectado» se quedaba fijo si el estado de la sala cambiaba en esos 6 s.
+  - En la revancha no sonaba el primer barajar y repartir.
+  - Al reanudar tras una desconexión, el reloj de turno seguía con el plazo viejo: el servidor reenvía
+    la vista con la misma versión y el cliente la descartaba.
+  - Normas: sin incumplimientos.
+- Cambio de protocolo: en `botChoice`, cada rival puede ser `null` (al azar) aunque el otro esté elegido.
+- Sonidos: Casino Audio de Kenney (CC0), registrados en `assets/sounds/LICENSE.md` (D26).
+
+**Deuda técnica detectada**
+- Pendiente del OK de Antonio (se apartan de Penpot):
+  - En la tarjeta elegida del selector, las etiquetas de las barras quedan a 4,29:1 sobre `bg.hover`.
+  - Las tarjetas ya sentadas en otro hueco van al 50 % de opacidad (2,3–2,9:1) y siguen siendo pulsables.
+  - «Abandonar» no pide confirmación.
+- A 320 px de ancho (zoom al 400 %) la mano de cuatro cartas M y la barra móvil no caben: desde 360 px
+  sí. Se acoge a la excepción de contenido bidimensional, pero conviene una mano más compacta.
+- En móvil, al acabar la mano, «Fin de la mano» sale dos veces como encabezado (centro del tapete y hoja).
+- Espectadores: solo el número; la lista, la pausa y la barra «Estás mirando» llegan con H5.
+- Tras recargar no se sabe quién ganó los juegos anteriores de la partida (el servidor no lo manda).
+- El servidor no sube la versión en la pausa y la reanudación; el cliente lo cubre aceptando la misma
+  versión como refresco.
+- Los estados hover no están en Penpot: se dedujeron de los tokens.
+- Sin e2e todavía: Playwright llega en H5. La identidad sigue siendo la de desarrollo (H6).
+
+### ⬜ H4.1 · Entender la mano (recuento paso a paso)
+**Requisito previo:** H4 fusionado y el fin de mano por pasos aprobado en Penpot (escritorio y móvil).
+
+Recuento paso a paso al final de cada mano (D28) con la pausa según los pasos (D29):
+- Motor: un evento por lance del recuento con el asiento ganador, la pareja y los tantos del envite y
+  de las jugadas, emitido tras levantar las cartas (D16). Tests y cobertura ≥ 95 %.
+- `shared` y `game`: esquema del evento, `getEventView` y pausa calculada a partir del recuento;
+  el test de fuga sigue en verde.
+- `web`: secuencia del recuento con cartas resaltadas, frase por lance, marcador que suma y «+N»;
+  «Ver todo»; anuncios `aria-live` por paso; con `prefers-reduced-motion`, todo a la vez y en orden.
+
+**DoD**
+- Al acabar cualquier mano se ve, lance a lance, quién gana, con qué cartas y cuánto suma, en
+  escritorio y en móvil, también cuando el juego se cierra a mitad del recuento y con un órdago querido.
+- Lo que cuenta la web coincide con los eventos del servidor (test de integración).
+
+**Anotado para después (propuesta B, 1/12/2026):** cuenta de la mano siempre visible en el tapete
+(estado y tantos de cada lance), qué te juegas al responder un envite («No quiero: Ellos +2 ahora ·
+Quiero: se juegan 4 al final») y los «+N» con su motivo durante la mano.
 
 ### ⬜ H5 · Lobby, salas y espectador (`apps/web`, parte 2)
 **Requisito previo:** pantallas de inicio, Jugar y lobby aprobadas en Penpot.

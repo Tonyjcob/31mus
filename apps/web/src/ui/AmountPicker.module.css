@@ -1,0 +1,42 @@
+/* Medidas del componente `Selector de cantidad` de Penpot. */
+.picker {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: 52px;
+  padding: 5px 4px;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--bg-app) 60%, transparent);
+  box-shadow: inset 0 0 0 1px var(--felt-rail);
+}
+
+.step,
+.value {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 28px;
+  font: var(--type-display-m);
+  letter-spacing: var(--type-display-m-tracking);
+}
+
+.step {
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-secondary);
+}
+
+.step:hover:not(:disabled) {
+  color: var(--text-primary);
+}
+
+.step:disabled {
+  opacity: 0.4;
+}
+
+.value {
+  color: var(--text-primary);
+}

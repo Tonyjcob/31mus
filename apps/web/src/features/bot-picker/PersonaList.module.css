@@ -1,0 +1,13 @@
+/* `Personajes` de Penpot: dos columnas de 370 con 16 px de separación; una sola en móvil. */
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-12);
+}
+
+@media (min-width: 1024px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 370px));
+    gap: var(--space-16);
+  }
+}
