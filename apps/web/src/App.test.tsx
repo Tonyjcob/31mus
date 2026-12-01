@@ -72,6 +72,8 @@ describe('jugar una mesa', () => {
       room.state(roomState());
       room.message(SERVER_MESSAGES.view, viewMessage({ view: { mano: 0 } }));
     });
+    expect(screen.getByRole('main')).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: 'Mesa: Contra bots' })).toBeTruthy();
     expect(screen.getByRole('heading', { name: es.table.mus })).toBeTruthy();
     expect(screen.getByRole('group', { name: es.table.yourHand })).toBeTruthy();
     expect(screen.getByRole('region', { name: 'Marcador' })).toBeTruthy();

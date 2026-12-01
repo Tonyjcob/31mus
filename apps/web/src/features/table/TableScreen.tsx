@@ -41,9 +41,11 @@ export function TableScreen() {
 
   if (table === null || legal === null) {
     return (
-      <p role="status" className={styles.status}>
-        {es.table.connecting}
-      </p>
+      <main>
+        <p role="status" className={styles.status}>
+          {es.table.connecting}
+        </p>
+      </main>
     );
   }
 
@@ -123,12 +125,16 @@ export function TableScreen() {
     ownSeconds: seconds ?? undefined,
   };
 
+  // La mesa no tiene título visible en Penpot: el h1 es para quien navega por encabezados.
   return (
-    <>
+    <main>
+      <h1 className="visually-hidden">
+        {es.table.title}: {es.table.modes[room?.mode ?? 'solo']}
+      </h1>
       {desktop ? <DesktopTable {...parts} /> : <MobileTable {...parts} />}
       {view.matchWinner !== null && (
         <MatchOverDialog key={view.gameNumber} table={table} winner={view.matchWinner} />
       )}
-    </>
+    </main>
   );
 }

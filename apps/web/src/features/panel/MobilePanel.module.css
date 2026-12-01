@@ -56,7 +56,9 @@
   place-items: center;
   align-self: center;
   width: 64px;
-  height: 20px;
+  /* 24 px de zona táctil (WCAG 2.5.8) sin mover nada: el margen negativo devuelve los 4 px. */
+  height: 24px;
+  margin-block: -2px;
   border: 0;
   background: none;
   cursor: pointer;

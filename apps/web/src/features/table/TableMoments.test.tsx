@@ -127,12 +127,14 @@ describe('panel de escritorio', () => {
     ).toBeTruthy();
   });
 
-  it('Esc cierra la lista de reacciones', async () => {
+  it('Esc cierra la lista de reacciones y el foco vuelve a su botón', async () => {
     desktop();
     await openTable();
-    await userEvent.click(screen.getByRole('button', { name: es.reactions.open }));
+    const open = screen.getByRole('button', { name: es.reactions.open });
+    await userEvent.click(open);
     await userEvent.keyboard('{Escape}');
     expect(screen.queryByRole('group', { name: es.reactions.picker })).toBeNull();
+    expect(document.activeElement).toBe(open);
   });
 
   it('el sonido se apaga y se recuerda', async () => {
@@ -215,6 +217,17 @@ describe('panel móvil', () => {
     await userEvent.click(screen.getByRole('button', { name: es.panel.menu }));
     expect(screen.getByRole('button', { name: es.panel.sound })).toBeTruthy();
     expect(screen.getByRole('button', { name: es.panel.leave })).toBeTruthy();
+  });
+
+  it('Esc cierra el menú de arriba aunque el foco siga en su botón', async () => {
+    await openTable();
+    const menu = screen.getByRole('button', { name: es.panel.menu });
+    await userEvent.click(menu);
+    expect(document.activeElement).toBe(menu);
+    await userEvent.keyboard('{Escape}');
+    expect(menu.getAttribute('aria-expanded')).toBe('false');
+    expect(screen.queryByRole('button', { name: es.panel.leave })).toBeNull();
+    expect(document.activeElement).toBe(menu);
   });
 });
 

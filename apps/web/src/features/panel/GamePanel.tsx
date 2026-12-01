@@ -1,6 +1,6 @@
 // Panel de partida de escritorio (Penpot: `Panel de partida`, 380 px). Pestañas arriba; el marcador
 // y el pie (Sonido, Abandonar y reacciones) se quedan en todas las pestañas (aprobado en la tarea 0).
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 
 import { useSoundOn } from '../../app/sound-pref';
 import { es } from '../../i18n/es';
@@ -78,6 +78,7 @@ export function GamePanel({ table }: { readonly table: TableView }) {
   const pickerId = useId();
   const [tab, setTab] = useState<PanelTab>('match');
   const [picking, setPicking] = useState(false);
+  const reactionButton = useRef<HTMLButtonElement>(null);
   const unread = useTable((s) => s.unread);
   useChatOpen(tab === 'chat');
   const { view, room, you } = table;
@@ -111,6 +112,7 @@ export function GamePanel({ table }: { readonly table: TableView }) {
           <ReactionPicker
             id={pickerId}
             onClose={() => {
+              reactionButton.current?.focus();
               setPicking(false);
             }}
           />
@@ -119,6 +121,7 @@ export function GamePanel({ table }: { readonly table: TableView }) {
           <SoundButton />
           <LeaveButton spectator={you?.role === 'spectator'} />
           <ReactionButton
+            ref={reactionButton}
             open={picking}
             controls={pickerId}
             onToggle={() => {

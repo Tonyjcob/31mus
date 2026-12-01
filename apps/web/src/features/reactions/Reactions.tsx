@@ -1,7 +1,7 @@
 // Reacciones (D21, Penpot: `Mesa — … reacciones`): botón que abre la fila de 8 emojis y la reacción
 // que flota junto a la placa de quien la manda durante unos segundos.
 import { REACTIONS, type Reaction } from '@31mus/shared';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type Ref } from 'react';
 
 import { useGameSession } from '../../app/session-context';
 import { es } from '../../i18n/es';
@@ -16,13 +16,17 @@ export function ReactionButton({
   open,
   onToggle,
   controls,
+  ref,
 }: {
   readonly open: boolean;
   readonly onToggle: () => void;
   readonly controls: string;
+  /** Para devolverle el foco al cerrar la fila de emojis. */
+  readonly ref?: Ref<HTMLButtonElement>;
 }) {
   return (
     <button
+      ref={ref}
       type="button"
       aria-label={es.reactions.open}
       aria-expanded={open}
