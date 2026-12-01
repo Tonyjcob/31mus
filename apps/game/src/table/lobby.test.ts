@@ -59,6 +59,20 @@ describe('Lobby · solo', () => {
     expect(personaOf(lobby.occupant(1))).toBe('neutro');
   });
 
+  it('un rival a null sale por sorteo entre los que quedan', () => {
+    for (let seed = 0; seed < 20; seed++) {
+      const lobby = new Lobby('solo');
+      lobby.takeSeat('u1', 'Ana', 0);
+      expect(
+        lobby.start({ partner: 'abuelo', rivals: [null, 'pollo'] }, createSeededRng(seed)),
+      ).toBeNull();
+      const [, first, partner, second] = lobby.occupants.map(personaOf);
+      expect(partner).toBe('abuelo');
+      expect(second).toBe('pollo');
+      expect(['faraona', 'rosario']).toContain(first);
+    }
+  });
+
   it('rechaza un personaje que no existe', () => {
     const lobby = new Lobby('solo');
     lobby.takeSeat('u1', 'Ana', 0);

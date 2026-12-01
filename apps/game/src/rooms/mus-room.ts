@@ -52,7 +52,9 @@ export abstract class MusRoom extends Room<{
     const parsed = createRoomOptionsSchema.safeParse(rawOptions);
     if (!parsed.success) throw reject('INVALID_OPTIONS');
     const chosen = [parsed.data.bots.partner, ...(parsed.data.bots.rivals ?? [])];
-    if (chosen.some((id) => id !== undefined && !BOT_PERSONAS.some((p) => p.id === id))) {
+    if (
+      chosen.some((id) => id !== undefined && id !== null && !BOT_PERSONAS.some((p) => p.id === id))
+    ) {
       throw reject('UNKNOWN_PERSONA');
     }
     const creator = await this.deps.identity.verify(rawOptions);
