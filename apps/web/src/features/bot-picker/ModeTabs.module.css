@@ -1,0 +1,35 @@
+/* `Pestañas` de Penpot: tres iguales de 44 px sobre bg.raised; la elegida con subrayado oro de 3 px. */
+.tabs {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(3, 1fr);
+  height: 44px;
+  background: var(--bg-raised);
+}
+
+.tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 var(--space-8);
+  color: var(--text-secondary);
+  font: var(--type-ui-label);
+  letter-spacing: var(--type-ui-label-tracking);
+  white-space: nowrap;
+  cursor: default;
+}
+
+.active {
+  color: var(--text-primary);
+}
+
+.active::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: var(--action-primary);
+  content: '';
+}

@@ -9,10 +9,10 @@ export const SLOTS = ['partner', 'rival1', 'rival2'] as const;
 export type Slot = (typeof SLOTS)[number];
 
 /** Un id de personaje, o `null` = al azar. */
-export type Pick = string | null;
+export type PersonaPick = string | null;
 
 export interface PickerState {
-  readonly picks: Readonly<Record<Slot, Pick>>;
+  readonly picks: Readonly<Record<Slot, PersonaPick>>;
   readonly choosing: Slot;
 }
 
@@ -34,7 +34,7 @@ export function slotOf(state: PickerState, id: string): Slot | null {
  * Pone `pick` en el hueco que se está eligiendo y pasa al siguiente hueco que siga al azar (si
  * no queda ninguno, se queda donde está).
  */
-export function pick(state: PickerState, value: Pick): PickerState {
+export function pick(state: PickerState, value: PersonaPick): PickerState {
   const target = state.choosing;
   const previous = state.picks[target];
   const other = value === null ? null : slotOf(state, value);
@@ -44,7 +44,7 @@ export function pick(state: PickerState, value: Pick): PickerState {
   return { picks, choosing: next ?? target };
 }
 
-function nextRandom(picks: Readonly<Record<Slot, Pick>>, from: Slot): Slot | null {
+function nextRandom(picks: Readonly<Record<Slot, PersonaPick>>, from: Slot): Slot | null {
   const start = SLOTS.indexOf(from);
   for (let step = 1; step < SLOTS.length; step++) {
     const slot = SLOTS[(start + step) % SLOTS.length];
@@ -55,7 +55,7 @@ function nextRandom(picks: Readonly<Record<Slot, Pick>>, from: Slot): Slot | nul
 
 /** Lo que se manda al crear la sala: lo que queda al azar no se manda. */
 export function toBotChoice({ picks }: PickerState): BotChoice {
-  const choice: { partner?: string; rivals?: [Pick, Pick] } = {};
+  const choice: { partner?: string; rivals?: [PersonaPick, PersonaPick] } = {};
   if (picks.partner !== null) choice.partner = picks.partner;
   if (picks.rival1 !== null || picks.rival2 !== null) choice.rivals = [picks.rival1, picks.rival2];
   return choice;

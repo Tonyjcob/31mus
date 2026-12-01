@@ -1,17 +1,158 @@
-.page {
+/* Medidas de `Contra bots — Escritorio (1440)` y `— Móvil (390)` de Penpot. */
+
+/* --- Escritorio: columna de personajes (756) y panel de 380 a 40 px, con 32 de margen --- */
+.desktop {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-24);
+  gap: 40px;
   padding: var(--space-32);
 }
 
-.title {
+.main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  max-width: 756px;
+}
+
+.desktop .title {
   font: var(--type-display-l);
   letter-spacing: var(--type-display-l-tracking);
 }
 
-.status {
-  min-height: 22px;
+.desktop .subtitle {
+  margin: var(--space-16) 0 var(--space-24);
+}
+
+.panel {
+  position: sticky;
+  top: var(--space-32);
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: 380px;
+  height: calc(100dvh - 2 * var(--space-32));
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--bg-panel);
+}
+
+/* Entre 1024 y 1279 px el panel se estrecha, como en la mesa. */
+@media (max-width: 1279px) {
+  .panel {
+    width: 320px;
+  }
+}
+
+.panelBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-12);
+  min-height: 0;
+  padding: var(--space-20);
+  overflow-y: auto;
+}
+
+.panelBody .note {
+  margin-top: var(--space-4);
+}
+
+.footer {
+  margin-top: auto;
+}
+
+/* --- Comunes --- */
+.title {
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.subtitle {
   color: var(--text-secondary);
+  font: var(--type-ui-body);
+  letter-spacing: var(--type-ui-body-tracking);
+}
+
+.note {
+  margin: 0;
+  color: var(--text-tertiary);
+  font: var(--type-ui-caption);
+  letter-spacing: var(--type-ui-caption-tracking);
+}
+
+.status {
+  margin: 0;
+  color: var(--text-secondary);
+  font: var(--type-ui-caption);
+  letter-spacing: var(--type-ui-caption-tracking);
+}
+
+.status:not(:empty) {
+  margin-top: var(--space-8);
+}
+
+.loading {
+  color: var(--text-secondary);
+  font: var(--type-ui-body);
+}
+
+.problem {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-12);
+  color: var(--text-primary);
+  font: var(--type-ui-body);
+}
+
+/* --- Móvil: barra de 56, pestañas de 44, contenido con 16 de margen y pie fijo con la navegación --- */
+.mobile {
+  min-height: 100dvh;
+}
+
+.topBar {
+  display: flex;
+  align-items: center;
+  height: 56px;
+  padding: 0 var(--space-16);
+  background: var(--bg-app);
+}
+
+.brand {
+  margin: 0;
+  color: var(--text-primary);
+  font: var(--type-display-l);
+  letter-spacing: var(--type-display-l-tracking);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  /* Deja sitio al pie fijo: botón (80) + navegación (72). */
+  padding: var(--space-16) var(--space-16) calc(152px + var(--space-16));
+}
+
+.mobile .title {
+  font: var(--type-display-m);
+  letter-spacing: var(--type-display-m-tracking);
+}
+
+.mobile .subtitle {
+  margin: calc(-1 * var(--space-4)) 0 var(--space-4);
+}
+
+.dock {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+}
+
+.mobileFooter {
+  padding: var(--space-12) var(--space-16) var(--space-16);
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-app);
 }

@@ -40,10 +40,28 @@ export const es = {
     soon: 'Llega pronto',
   },
   play: {
-    title: 'Contra bots',
-    start: 'Jugar',
+    modes: {
+      title: 'Modo de juego',
+      ranked: 'Clasificatoria',
+      casual: 'Casual',
+      bots: 'Contra bots',
+    },
+    title: 'Elige compañero y rivales',
+    subtitle: 'Todos juegan al mismo nivel. Lo que cambia es su forma de jugar.',
+    table: 'Tu mesa',
+    yourPartner: 'Tu compañero',
+    rivals: 'Rivales',
+    noteDesktop:
+      'Elige un hueco y toca un personaje. Lo que dejes «al azar» se sortea entre los cuatro personajes. Contra bots no se mueve tu ELO.',
+    noteMobile:
+      'Toca un personaje para el hueco marcado. Lo que dejes «al azar» se sortea entre los cuatro personajes. Contra bots no se mueve tu ELO.',
+    characters: 'Personajes',
+    start: 'Empezar partida',
     starting: 'Preparando la mesa…',
     failed: 'No se pudo crear la mesa. Comprueba que el servidor de juego está en marcha.',
+    loading: 'Cargando personajes…',
+    loadFailed: 'No se pudieron cargar los personajes.',
+    retry: 'Reintentar',
   },
   table: {
     title: 'Mesa',
@@ -172,5 +190,27 @@ export const es = {
     partner: 'Compañero',
     change: 'Cambiar',
     choosing: 'Eligiendo…',
+    random: 'Al azar',
+    randomDescription: 'Sale uno de los cuatro personajes.',
+    neutralDescription: 'Equilibrado. Sustituye a quien se va.',
+    /** Estilo y frase de cada personaje en el selector (Penpot); el servidor da nombre y barras. */
+    personas: {
+      abuelo: {
+        style: 'Conservador',
+        description: 'No se tira un farol ni a tiros. Si envida, tiene jugada.',
+      },
+      faraona: {
+        style: 'Agresiva',
+        description: 'Envida a todo y el órdago lo tiene en la punta de la lengua.',
+      },
+      pollo: {
+        style: 'Farolero',
+        description: 'Envida fuerte con cuatro ases… o con nada. Nunca sabes.',
+      },
+      rosario: {
+        style: 'Paciente',
+        description: 'Pide mus hasta encontrar mano. Temible a pares y a juego.',
+      },
+    } as Record<string, { readonly style: string; readonly description: string } | undefined>,
   },
 } as const;

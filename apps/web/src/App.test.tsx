@@ -50,9 +50,11 @@ describe('navegación de escritorio', () => {
     expect(soon.getAttribute('aria-disabled')).toBe('true');
   });
 
-  it('en móvil no hay barra lateral', () => {
-    mount('/jugar/bots');
-    expect(screen.queryByRole('navigation')).toBeNull();
+  it('en la mesa de móvil no hay navegación', async () => {
+    mount('/mesa/sala-1');
+    await waitFor(() => {
+      expect(screen.queryByRole('navigation', { name: es.nav.title })).toBeNull();
+    });
   });
 });
 
@@ -60,6 +62,7 @@ describe('jugar una mesa', () => {
   it('crea la mesa, la pinta con lo que manda el servidor y envía la jugada', async () => {
     desktop();
     const { room, router } = mount('/jugar/bots');
+    await screen.findByRole('button', { name: 'El Abuelo' });
     await userEvent.click(screen.getByRole('button', { name: es.play.start }));
     await waitFor(() => {
       expect(router.state.location.pathname).toBe('/mesa/sala-1');
@@ -82,6 +85,7 @@ describe('jugar una mesa', () => {
 
   it('si el servidor cierra la sala, vuelve a Jugar', async () => {
     const { room, router } = mount('/jugar/bots');
+    await screen.findByRole('button', { name: 'El Abuelo' });
     await userEvent.click(screen.getByRole('button', { name: es.play.start }));
     await waitFor(() => {
       expect(router.state.location.pathname).toBe('/mesa/sala-1');
