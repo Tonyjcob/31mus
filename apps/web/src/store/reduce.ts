@@ -61,7 +61,9 @@ export function reduce(state: TableState, action: TableAction, now: number): Tab
 
     case SERVER_MESSAGES.view: {
       const { version, view, legal, deadline, serverNow } = action.payload;
-      if (state.match !== null && version <= state.match.version) return state;
+      // Con la misma versión es un refresco: al reanudar tras una desconexión el servidor reenvía
+      // la vista con el turno rearmado (plazo nuevo) sin que haya cambiado la partida.
+      if (state.match !== null && version < state.match.version) return state;
       return {
         ...state,
         match: { version, view, legal, deadline },

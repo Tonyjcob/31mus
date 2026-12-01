@@ -57,11 +57,16 @@ describe('game:view', () => {
     expect(state.clockOffset).toBe(5_000);
   });
 
-  it('ignora una vista con versión menor o igual que la actual', () => {
+  it('ignora una vista con versión menor que la actual', () => {
     const v3 = run([view({ version: 3 })]);
     expect(run([view({ version: 2, legal: [] })], v3)).toBe(v3);
-    expect(run([view({ version: 3, legal: [] })], v3)).toBe(v3);
     expect(run([view({ version: 4, legal: [] })], v3).match?.legal).toEqual([]);
+  });
+
+  it('una vista con la misma versión refresca el plazo (reanudar tras una desconexión)', () => {
+    const v3 = run([view({ version: 3, deadline: 130_000 })]);
+    const resumed = run([view({ version: 3, deadline: 190_000 })], v3);
+    expect(resumed.match).toMatchObject({ version: 3, deadline: 190_000 });
   });
 
   it('una vista nueva borra el error de sala', () => {
