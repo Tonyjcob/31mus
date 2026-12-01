@@ -1,0 +1,98 @@
+/* `Chat` de Penpot: mensajes con 14 px entre ellos y el campo con «Enviar» abajo. */
+.chat {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-12);
+  min-height: 0;
+}
+
+.messages {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.empty {
+  flex: 1;
+  margin: 0;
+  color: var(--text-tertiary);
+  font: var(--type-ui-body);
+  letter-spacing: var(--type-ui-body-tracking);
+}
+
+.message {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.author {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  margin: 0;
+}
+
+.name {
+  color: var(--text-secondary);
+  font: var(--type-ui-body-strong);
+  letter-spacing: var(--type-ui-body-strong-tracking);
+}
+
+.nosotros {
+  color: var(--team-nosotros);
+}
+
+.ellos {
+  color: var(--team-ellos);
+}
+
+.text {
+  margin: 0;
+  color: var(--text-primary);
+  font: var(--type-ui-body);
+  letter-spacing: var(--type-ui-body-tracking);
+  overflow-wrap: anywhere;
+}
+
+.form {
+  display: flex;
+  gap: var(--space-8);
+  padding-bottom: 4px;
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  height: 46px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--bg-raised);
+  color: var(--text-primary);
+  font: var(--type-ui-body);
+  letter-spacing: var(--type-ui-body-tracking);
+}
+
+.input::placeholder {
+  color: var(--text-tertiary);
+}
+
+.input:focus-visible {
+  outline: 2px solid var(--action-primary);
+  outline-offset: 2px;
+}
+
+.error {
+  margin: 0;
+  color: var(--status-down);
+  font: var(--type-ui-caption);
+  letter-spacing: var(--type-ui-caption-tracking);
+}

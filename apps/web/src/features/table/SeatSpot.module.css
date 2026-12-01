@@ -79,3 +79,35 @@
 .right .stepXS .fan > * + * {
   margin-left: -16px;
 }
+
+.revealedLine {
+  margin: 0;
+  color: var(--text-primary);
+  font: var(--type-ui-caption);
+  letter-spacing: var(--type-ui-caption-tracking);
+}
+
+/* Reacción flotante junto a la placa (Penpot: arriba a un lado del asiento). */
+.reaction {
+  position: absolute;
+  bottom: calc(100% + var(--space-8));
+  z-index: 2;
+}
+
+.left .reaction {
+  right: 0;
+}
+
+.right .reaction {
+  right: 0;
+}
+
+.top .reaction {
+  top: 0;
+  bottom: auto;
+  left: calc(50% + 90px);
+}
+
+.top .canto ~ .reaction {
+  left: calc(50% + 200px);
+}

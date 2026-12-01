@@ -3,8 +3,9 @@
 import { Navigate, type RouteObject } from 'react-router';
 
 import { BotPickerPage } from '../features/bot-picker/BotPickerPage';
-import { PLAY_PATH, TablePage } from '../features/table/TablePage';
+import { TablePage } from '../features/table/TablePage';
 import { AppShell } from './AppShell';
+import { PLAY_PATH } from './paths';
 
 export const routes: RouteObject[] = [
   {

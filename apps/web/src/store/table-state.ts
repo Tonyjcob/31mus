@@ -1,7 +1,7 @@
 // Estado de la mesa en el cliente (ADR-0006 §2). Todo sale de lo que manda el servidor: aquí no se
 // calcula nada de la partida. Lo único local (cartas marcadas, cantidad del selector, pestaña) vive
 // en los componentes.
-import type { Action, GameEvent, PlayerView } from '@31mus/engine';
+import type { Action, GameEvent, PlayerView, Score, Team } from '@31mus/engine';
 import type {
   ActionErrorCode,
   ChatMessage,
@@ -37,6 +37,14 @@ export interface TimelineItem {
   readonly at: number;
 }
 
+/** Resultado de un juego terminado, para la tarjeta de fin de partida. */
+export interface GameResult {
+  readonly gameNumber: number;
+  /** Tantos al acabar, por pareja (0 = asientos 0 y 2). */
+  readonly scores: Score;
+  readonly winner: Team;
+}
+
 export interface FloatingReaction {
   readonly id: number;
   readonly from: MessageAuthor;
@@ -56,6 +64,8 @@ export interface TableState {
   /** Último rechazo de una acción propia que merece aviso (no `STALE_VERSION`). */
   readonly actionError: ActionErrorCode | null;
   readonly timeline: readonly TimelineItem[];
+  /** Juegos terminados que ha visto esta pestaña (tras recargar faltan los anteriores). */
+  readonly games: readonly GameResult[];
   /** Versión de los últimos eventos aplicados: los repetidos se ignoran. */
   readonly eventsVersion: number;
   readonly chat: readonly ChatMessage[];
@@ -76,6 +86,7 @@ export const INITIAL_TABLE_STATE: TableState = {
   pendingAction: null,
   actionError: null,
   timeline: [],
+  games: [],
   eventsVersion: -1,
   chat: [],
   chatOpen: false,

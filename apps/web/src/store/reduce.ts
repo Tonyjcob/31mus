@@ -1,5 +1,6 @@
 // Reductor puro de la mesa (ADR-0006 §2): estado + lo que pasa → estado. El store de Zustand solo
 // lo llama, así toda la lógica se prueba sin React ni red.
+import type { PlayerView } from '@31mus/engine';
 import { SERVER_MESSAGES } from '@31mus/shared';
 
 import { clockOffset } from '../net/clock';
@@ -9,6 +10,7 @@ import {
   INITIAL_TABLE_STATE,
   REACTION_TTL_MS,
   TIMELINE_LIMIT,
+  type GameResult,
   type TableState,
 } from './table-state';
 
@@ -20,6 +22,14 @@ export type UiAction =
   | { readonly type: 'ui:reset' };
 
 export type TableAction = ClientEvent | UiAction;
+
+/** Al acabar la mano que cierra un juego, la vista aún trae sus tantos finales. */
+function withGameResult(games: readonly GameResult[], view: PlayerView): readonly GameResult[] {
+  const { phase, gameNumber, scores } = view;
+  if (phase.kind !== 'handOver' || phase.gameWinner === null) return games;
+  if (games.some((game) => game.gameNumber === gameNumber)) return games;
+  return [...games, { gameNumber, scores, winner: phase.gameWinner }];
+}
 
 function last<T>(items: readonly T[], limit: number): readonly T[] {
   return items.length > limit ? items.slice(items.length - limit) : items;
@@ -55,6 +65,7 @@ export function reduce(state: TableState, action: TableAction, now: number): Tab
       return {
         ...state,
         match: { version, view, legal, deadline },
+        games: withGameResult(state.games, view),
         clockOffset: clockOffset(serverNow, now),
         error: null,
       };

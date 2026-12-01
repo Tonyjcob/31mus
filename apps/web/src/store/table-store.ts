@@ -6,7 +6,7 @@ import { reduce, type TableAction } from './reduce';
 import { INITIAL_TABLE_STATE, type TableState } from './table-state';
 
 export interface TableStore extends TableState {
-  dispatch(action: TableAction, now?: number): void;
+  readonly dispatch: (action: TableAction, now?: number) => void;
 }
 
 export function createTableStore() {

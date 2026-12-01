@@ -189,3 +189,26 @@ describe('store de Zustand', () => {
     expect(typeof store.getState().dispatch).toBe('function');
   });
 });
+
+describe('resultados de cada juego', () => {
+  const gameOver = (
+    version: number,
+    gameNumber: number,
+    scores: [number, number],
+    gameWinner: 0 | 1 | null,
+  ) => view({ version, view: { gameNumber, scores, phase: { kind: 'handOver', gameWinner } } });
+
+  it('guarda el marcador final de cada juego una sola vez', () => {
+    const state = run([
+      gameOver(1, 1, [12, 8], null),
+      gameOver(2, 1, [40, 22], 0),
+      gameOver(3, 1, [40, 22], 0),
+      view({ version: 4, view: { gameNumber: 2, scores: [0, 0] } }),
+      gameOver(5, 2, [31, 40], 1),
+    ]);
+    expect(state.games).toEqual([
+      { gameNumber: 1, scores: [40, 22], winner: 0 },
+      { gameNumber: 2, scores: [31, 40], winner: 1 },
+    ]);
+  });
+});

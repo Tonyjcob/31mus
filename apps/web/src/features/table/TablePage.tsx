@@ -4,11 +4,10 @@
 import { useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router';
 
+import { PLAY_PATH } from '../../app/paths';
 import { useGameSession } from '../../app/session-context';
 import { useTable } from '../../store/table-store';
 import { TableScreen } from './TableScreen';
-
-export const PLAY_PATH = '/jugar/bots';
 
 export function TablePage() {
   const { roomId = '' } = useParams();
@@ -27,8 +26,8 @@ export function TablePage() {
   }, [roomId, session, navigate]);
 
   useEffect(() => {
-    if (connection === 'closed') void navigate(PLAY_PATH, { replace: true });
-  }, [connection, navigate]);
+    if (connection === 'closed' && !session.starting) void navigate(PLAY_PATH, { replace: true });
+  }, [connection, navigate, session]);
 
   return <TableScreen />;
 }

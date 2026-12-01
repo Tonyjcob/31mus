@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 
+import { tablePath } from '../../app/paths';
 import { useGameSession } from '../../app/session-context';
 import { es } from '../../i18n/es';
 import { Button } from '../../ui/Button';
@@ -17,7 +18,7 @@ export function BotPickerPage() {
     setState('starting');
     try {
       const roomId = await session.startSolo();
-      await navigate(`/mesa/${roomId}`);
+      await navigate(tablePath(roomId));
     } catch {
       setState('failed');
     }

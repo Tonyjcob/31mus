@@ -1,44 +1,13 @@
 import { CLIENT_MESSAGES, SERVER_MESSAGES } from '@31mus/shared';
-import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createMemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { App, createQueryClient } from './App';
-import { GameSession } from './app/game-session';
-import { routes } from './app/routes';
 import { es } from './i18n/es';
-import { memoryStore } from './net/storage';
 import { INITIAL_TABLE_STATE } from './store/table-state';
 import { useTable } from './store/table-store';
-import { FakeRoom, fakeMatchmaker } from './testing/fake-room';
 import { roomState, viewMessage } from './testing/fixtures';
-
-/** `matchMedia` que cumple todas las consultas: escritorio ancho. */
-function desktop() {
-  vi.stubGlobal('matchMedia', (query: string) => ({
-    matches: true,
-    media: query,
-    addEventListener: () => undefined,
-    removeEventListener: () => undefined,
-  }));
-}
-
-function mount(path: string, options: { joinError?: string } = {}) {
-  const room = new FakeRoom();
-  const session = new GameSession({
-    matchmaker: fakeMatchmaker(room, options),
-    session: memoryStore(),
-    identity: () => ({ userId: 'u-42', nickname: 'Invitado 0042' }),
-    dispatch: (event, receivedAt) => {
-      useTable.getState().dispatch(event, receivedAt);
-    },
-    warn: () => undefined,
-  });
-  const router = createMemoryRouter(routes, { initialEntries: [path] });
-  render(<App session={session} router={router} queryClient={createQueryClient()} />);
-  return { room, router };
-}
+import { desktop, mount } from './testing/mount-app';
 
 beforeEach(() => {
   useTable.setState(INITIAL_TABLE_STATE);

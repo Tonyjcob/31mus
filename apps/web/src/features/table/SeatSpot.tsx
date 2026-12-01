@@ -1,6 +1,7 @@
 // Un asiento ajeno en el tapete: su placa (si va dentro del tapete), sus cartas tapadas o, al
 // final de la mano, enseñadas (D16), y el bocadillo de su último canto.
 import type { Card as CardId } from '@31mus/engine';
+import type { ReactNode } from 'react';
 
 import { es } from '../../i18n/es';
 import { Canto } from '../../ui/Canto';
@@ -22,6 +23,10 @@ export interface SeatSpotProps {
   readonly cardCount: number;
   readonly revealed: readonly CardId[] | null;
   readonly canto: string | null;
+  /** Jugada de las cartas enseñadas al final de la mano («Pareja de reyes · 35»). */
+  readonly revealedLine?: string | null;
+  /** Reacción flotante de este asiento. */
+  readonly reaction?: ReactNode;
 }
 
 export function SeatSpot({
@@ -32,6 +37,8 @@ export function SeatSpot({
   cardCount,
   revealed,
   canto,
+  revealedLine = null,
+  reaction = null,
 }: SeatSpotProps) {
   return (
     <div className={cx(styles.spot, styles[position])}>
@@ -40,6 +47,7 @@ export function SeatSpot({
           <Canto side={model.side} text={canto} />
         </div>
       )}
+      {reaction !== null && <div className={styles.reaction}>{reaction}</div>}
       {plate !== null && <SeatPlate model={model} layout={plate} />}
       {revealed === null ? (
         <div
@@ -64,6 +72,9 @@ export function SeatSpot({
           ))}
         </div>
       )}
+      {revealed !== null && revealedLine !== null && (
+        <p className={styles.revealedLine}>{revealedLine}</p>
+      )}
     </div>
   );
 }
@@ -80,7 +91,7 @@ export function SeatPlate({
 }) {
   const tags = (
     <>
-      {model.persona && layout !== 'side' && <Chip>{es.tags.bot}</Chip>}
+      {(model.persona || model.state === 'bot') && layout !== 'side' && <Chip>{es.tags.bot}</Chip>}
       {model.ready && <Chip>{es.table.ready}</Chip>}
     </>
   );

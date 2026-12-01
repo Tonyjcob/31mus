@@ -1,6 +1,9 @@
 // Textos de la interfaz (CLAUDE.md §5). Solo español de momento, preparado para i18n.
 import type { Lance, Rank, Suit } from '@31mus/engine';
 
+import { esPanel } from './es-panel';
+import { n } from './format';
+
 const RANK_NAMES: Record<Rank, string> = {
   1: 'As',
   2: 'Dos',
@@ -23,8 +26,6 @@ const LANCE_NAMES: Record<Lance, string> = {
   juego: 'Juego',
   punto: 'Punto',
 };
-
-const n = (value: number) => String(value);
 
 export const es = {
   brand: '31mus',
@@ -116,7 +117,18 @@ export const es = {
       amount: 'Tantos del envite',
     },
     actionError: 'El servidor no aceptó esa jugada. Prueba otra vez.',
+    you: 'Tú',
+    nextHand: 'Siguiente mano en',
+    nextShort: 'Siguiente en',
+    /** «8 s»; el número va resaltado en Penpot. */
+    seconds: (seconds: number) => `${n(seconds)} s`,
+    nextHandLabel: (seconds: number) => `Siguiente mano en ${n(seconds)} segundos`,
+    substitute: {
+      title: (name: string) => `${name} se ha desconectado`,
+      detail: 'Un bot juega en su lugar. Si vuelve, recupera su sitio.',
+    },
   },
+  ...esPanel,
   cards: {
     /** «Rey de oros», «As de copas». */
     name: (rank: Rank, suit: Suit) => `${RANK_NAMES[rank]} de ${suit}`,

@@ -3,7 +3,7 @@
 // (D11): el motor lo trata como dos acciones, así que se manda `corto` y, cuando la vista nueva
 // trae el envite como legal, el envite.
 import { sameAction, type Action } from '@31mus/engine';
-import { SERVER_MESSAGES, type BotChoice, type DevIdentity } from '@31mus/shared';
+import { SERVER_MESSAGES, type BotChoice, type DevIdentity, type Reaction } from '@31mus/shared';
 
 import { GameClient, type ClientEvent } from '../net/game-client';
 import type { MatchmakerPort } from '../net/room-port';
@@ -30,6 +30,7 @@ export class GameSession {
   private latest: LatestView | null = null;
   /** Acción que se manda en cuanto sea legal (el envite de «Corto y envido»). */
   private followUp: { readonly action: Action; readonly afterVersion: number } | null = null;
+  private startingSolo = false;
 
   constructor(private readonly deps: SessionDeps) {}
 
@@ -38,12 +39,22 @@ export class GameSession {
     return this.client?.roomId ?? null;
   }
 
+  /** Se está cambiando de mesa: el cierre de la anterior no significa salir de la partida. */
+  get starting(): boolean {
+    return this.startingSolo;
+  }
+
   /** Crea una mesa `solo` y devuelve su id. Si había otra abierta, se sale de ella antes. */
   async startSolo(bots: BotChoice = {}): Promise<string> {
-    await this.leave();
-    const client = await GameClient.createSolo(this.clientDeps(), this.deps.identity(), bots);
-    this.client = client;
-    return client.roomId;
+    this.startingSolo = true;
+    try {
+      await this.leave();
+      const client = await GameClient.createSolo(this.clientDeps(), this.deps.identity(), bots);
+      this.client = client;
+      return client.roomId;
+    } finally {
+      this.startingSolo = false;
+    }
   }
 
   /** Vuelve a `roomId` tras recargar. Dos llamadas seguidas comparten el mismo intento. */
@@ -76,6 +87,10 @@ export class GameSession {
 
   sendChat(text: string): boolean {
     return this.client?.sendChat(text) ?? false;
+  }
+
+  react(emoji: Reaction): void {
+    this.client?.react(emoji);
   }
 
   /** Salida voluntaria de la mesa. */
