@@ -341,4 +341,4 @@ son puros, ya están probados y aquí solo describen cartas que ya son públicas
 5. [x] Componentes de `ui/` con sus tests.
 6. [x] Selector, mesa (escritorio y móvil), momentos, panel, chat y reacciones.
 7. [x] Sonidos, accesibilidad y regla de ESLint de importaciones del motor.
-8. [ ] Cierre de H4: auditoría de accesibilidad, crítica de diseño, `/code-review`, HITOS y PR.
+8. [x] Cierre de H4: auditoría de accesibilidad, crítica de diseño, `/code-review` y HITOS. El PR, con el OK de Antonio.

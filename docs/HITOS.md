@@ -205,7 +205,7 @@ Diseño en `docs/adr/ADR-0004-servidor-de-juego.md` (aceptado el 24/11/2026).
   sesión de quien juega una partida en curso.
 - Sigue pendiente comprobar contra humanos lo poco que quieren los bots (deuda de H2): pasa a H5.
 
-### ⬜ H4 · Mesa jugable (`apps/web`, parte 1)
+### ✅ H4 · Mesa jugable (`apps/web`, parte 1)
 **Requisito previo:** pantallas de mesa (escritorio y móvil) y selector de bots aprobados por Antonio en Penpot
 (D23). Primero: volcar los tokens de Penpot (`31mus/Oscuro`) a `packages/design-tokens`. Leer cada pantalla
 con el MCP de Penpot (CLAUDE.md §15).
@@ -221,6 +221,47 @@ Diseño en `docs/adr/ADR-0006-cliente-web.md` (aceptado el 30/11/2026).
 **DoD**
 - Modo **solo** jugable de principio a fin en escritorio y en móvil.
 - Navegable con el teclado, con anuncios `aria-live` y `prefers-reduced-motion` respetado.
+
+**Notas de cierre (1/12/2026, pendiente de la revisión de Antonio)**
+- DoD verificada:
+  - `pnpm --filter @31mus/web test:integration` juega una partida `solo` entera con el cliente y el
+    store reales contra el servidor (`serve:test`), y recupera el asiento tras recargar a mitad de mano.
+  - En el navegador, una partida completa contra bots en móvil (390 px): tres juegos, 79 jugadas,
+    fin de partida y «Otra partida». En escritorio (1440 px), manos completas con sonidos, chat,
+    reacciones y fin de mano. Sin errores en la consola.
+  - Teclado: todo se alcanza con Tab en orden lógico y con foco visible; Escape cierra hojas, menú,
+    reacciones y el diálogo de fin de partida, y el foco vuelve a quien los abrió.
+  - `aria-live`: dos regiones `role="log"` (lances, envites y resultados; «Te toca»; fin de juego y de
+    partida como urgentes). `prefers-reduced-motion` anula animaciones y transiciones (`global.css`).
+- 178 tests en `web` (cobertura 95,3 % de sentencias) y 2 de integración. Diseño en ADR-0006;
+  arquitectura en `docs/ARQUITECTURA.md` §10.
+- Auditoría WCAG 2.2 AA (selector y mesa, 1440 y 390 px): contraste de texto y controles en verde
+  salvo lo que pide decisión de diseño (deuda). Arreglado: iniciales de El Pollo en tinta oscura como
+  en Penpot (2,3:1 → AA), región principal y h1 en la mesa, Escape en el menú móvil y zona táctil de
+  24 px en el asa de las hojas.
+- `/code-review` de la rama: tres errores reales, los tres corregidos con su test.
+  - El aviso «X se ha desconectado» se quedaba fijo si el estado de la sala cambiaba en esos 6 s.
+  - En la revancha no sonaba el primer barajar y repartir.
+  - Al reanudar tras una desconexión, el reloj de turno seguía con el plazo viejo: el servidor reenvía
+    la vista con la misma versión y el cliente la descartaba.
+  - Normas: sin incumplimientos.
+- Cambio de protocolo: en `botChoice`, cada rival puede ser `null` (al azar) aunque el otro esté elegido.
+- Sonidos: Casino Audio de Kenney (CC0), registrados en `assets/sounds/LICENSE.md` (D26).
+
+**Deuda técnica detectada**
+- Pendiente del OK de Antonio (se apartan de Penpot):
+  - En la tarjeta elegida del selector, las etiquetas de las barras quedan a 4,29:1 sobre `bg.hover`.
+  - Las tarjetas ya sentadas en otro hueco van al 50 % de opacidad (2,3–2,9:1) y siguen siendo pulsables.
+  - «Abandonar» no pide confirmación.
+- A 320 px de ancho (zoom al 400 %) la mano de cuatro cartas M y la barra móvil no caben: desde 360 px
+  sí. Se acoge a la excepción de contenido bidimensional, pero conviene una mano más compacta.
+- En móvil, al acabar la mano, «Fin de la mano» sale dos veces como encabezado (centro del tapete y hoja).
+- Espectadores: solo el número; la lista, la pausa y la barra «Estás mirando» llegan con H5.
+- Tras recargar no se sabe quién ganó los juegos anteriores de la partida (el servidor no lo manda).
+- El servidor no sube la versión en la pausa y la reanudación; el cliente lo cubre aceptando la misma
+  versión como refresco.
+- Los estados hover no están en Penpot: se dedujeron de los tokens.
+- Sin e2e todavía: Playwright llega en H5. La identidad sigue siendo la de desarrollo (H6).
 
 ### ⬜ H5 · Lobby, salas y espectador (`apps/web`, parte 2)
 **Requisito previo:** pantallas de inicio, Jugar y lobby aprobadas en Penpot.

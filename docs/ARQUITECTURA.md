@@ -1,7 +1,7 @@
 # Arquitectura de 31mus
 
 > Documento vivo: se actualiza al cerrar cada hito (CLAUDE.md §14).
-> Las decisiones de detalle están en `docs/adr/`. Última actualización: H3 (25/11/2026).
+> Las decisiones de detalle están en `docs/adr/`. Última actualización: H4 (1/12/2026).
 
 ## 1. Visión general
 
@@ -25,12 +25,12 @@
 |---|---|---|
 | `packages/engine` | Reglas del mus, puras y deterministas | Completo (H1, §7) |
 | `packages/bots` | IA de bots y personajes | Completo (H2, §8) |
-| `packages/shared` | Constantes, esquemas Zod, mensajes cliente↔servidor | Constantes, `parseEnv` y protocolo de `game` (H3, §9) |
+| `packages/shared` | Constantes, esquemas Zod, mensajes cliente↔servidor | Constantes, `parseEnv` y protocolo de `game` en los dos sentidos (H3–H4, §9–§10) |
 | `packages/design-tokens` | Tokens volcados de Penpot (ADR-0005, ADR-0006 §5) | JSON exportado de Penpot → `tokens.css` (H4) |
 | `packages/config` | tsconfig, ESLint, Prettier, Vitest compartidos | Completo |
-| `apps/web` | Cliente React + Vite (ADR-0006) | Cliente de juego (`net/`) y store; sin pantallas aún (H4) |
+| `apps/web` | Cliente React + Vite (ADR-0006) | Selector «Contra bots» y mesa jugable en escritorio y móvil (H4, §10) |
 | `apps/api` | API REST | «Hola» + `/health` en `node:http` (NestJS en H6) |
-| `apps/game` | Servidor de juego | Colyseus completo, sin clasificatoria (H3, §9) |
+| `apps/game` | Servidor de juego | Colyseus completo, sin clasificatoria (H3, §9); `GET /personas` (H4) |
 
 ## 3. Reglas de dependencias
 
@@ -49,7 +49,9 @@ web           → shared, design-tokens, engine (solo presentación)
 
 Además: `engine`, `bots`, `shared` y `design-tokens` no pueden usar módulos de Node, no hay ciclos,
 todo import debe estar declarado en su `package.json` y el código de producción no importa
-devDependencies (salvo `apps/game/src/testing/` y `src/cli/`, herramientas fuera del build). El perfil ESLint `pure` (engine, bots) prohíbe además el azar y el tiempo implícitos.
+devDependencies (salvo `apps/game/src/testing/` y `src/cli/`, herramientas fuera del build). El perfil ESLint `pure` (engine, bots) prohíbe además el azar y el tiempo implícitos, y el perfil
+`react` (web) prohíbe importar la lógica del motor (`applyAction`, `getLegalActions`, `getView`…): la web
+solo usa sus tipos y utilidades de presentación.
 
 ## 4. Modelo de compilación
 
@@ -185,3 +187,32 @@ reales del SDK (lobby, modos, sala privada, espectadores, turnos, caídas y reco
 abandono, chat y límites); **test de fuga de información** sobre partidas completas con caídas y
 vueltas, que busca cartas ajenas en todo el JSON recibido por cada cliente; contratos `shared` ↔
 `engine`. Cobertura ≥ 90 % (sin `src/cli/` ni `main.ts`).
+
+## 10. Cliente web (`apps/web`)
+
+Diseño en `docs/adr/ADR-0006-cliente-web.md`; decisiones de producto D23–D27 en `docs/HITOS.md`.
+Las pantallas siguen el archivo de Penpot (ADR-0005), con los tokens de `packages/design-tokens`.
+
+| Carpeta | Responsabilidad |
+|---|---|
+| `net/` | `GameClient` sobre `@colyseus/sdk` detrás del puerto `room-port`: crear y unirse a salas, reconexión, `actionId` y versión de cada jugada; valida con Zod **todo** lo que llega. Identidad de desarrollo y `GET /personas` |
+| `store/` | Store de Zustand alimentado **solo** por mensajes del servidor (`reduce.ts`, puro): sala, vista, acciones legales, `deadline`, línea de tiempo de eventos, chat y reacciones |
+| `app/` | Rutas (React Router), `GameSession` (une `net` y `store`), navegación de escritorio y móvil, puntos de corte y preferencia de sonido |
+| `features/bot-picker/` | Selector «Contra bots»: compañero y rivales elegidos o al azar (`botChoice` con `null`) |
+| `features/table/` | Mesa de escritorio y móvil: placas, mano propia, acciones a partir de `legalActions`, lance, momentos (fin de mano, fin de partida, bot sustituto) |
+| `features/panel/`, `features/reactions/` | Panel con pestañas (lances, historial, recuento, chat, espectadores) y reacciones flotantes |
+| `ui/` | Componentes de Penpot (carta, placa, marcador, botones, avatar, tarjeta de bot…) |
+| `a11y/` | `Announcer`: dos regiones `role="log"` (educada y urgente) con lances, envites y resultados |
+| `audio/` | Barajar, repartir y turno con Howler; sonidos CC0 de `assets/sounds/` y botón de silencio |
+| `i18n/` | Todos los textos en español |
+
+**Reglas.** La web no decide nada del juego: pinta la vista que manda el servidor y solo habilita las
+acciones de `legal`. Del motor usa tipos y utilidades de presentación (nombres de cartas, puntos de
+una mano para el recuento); ESLint impide importar su lógica. La versión de la vista ordena los
+mensajes: una vista más vieja se descarta y una con la misma versión refresca el turno (al reanudar
+tras una desconexión).
+
+**Pruebas.** Vitest + Testing Library con una sala falsa (`testing/`); jsdom cuenta como móvil y los
+tests de escritorio fuerzan la consulta de medios. `pnpm --filter @31mus/web test:integration`
+juega una partida `solo` completa y una recarga a mitad de mano contra el servidor real
+(`serve:test`). Los e2e con Playwright llegan en H5.
