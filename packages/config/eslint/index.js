@@ -74,6 +74,21 @@ const TEST_FILES_CONFIG = {
   },
 };
 
+/**
+ * La web solo usa del motor tipos y utilidades de presentación (CLAUDE.md §4, ADR-0006 §3): las
+ * reglas y las vistas las calcula el servidor.
+ */
+const ENGINE_LOGIC = [
+  'applyAction',
+  'getLegalActions',
+  'pendingSeats',
+  'createMatch',
+  'startNextHand',
+  'getView',
+  'getEventView',
+  'getTimeoutAction',
+];
+
 /** @param {Profile} profile */
 function profileConfig(profile) {
   switch (profile) {
@@ -95,6 +110,19 @@ function profileConfig(profile) {
         plugins: { 'react-hooks': reactHooks },
         rules: {
           ...reactHooks.configs.recommended.rules,
+          'no-restricted-imports': [
+            'error',
+            {
+              paths: [
+                {
+                  name: '@31mus/engine',
+                  importNames: ENGINE_LOGIC,
+                  message:
+                    'La web no calcula reglas: usa lo que manda el servidor (legalActions, vistas).',
+                },
+              ],
+            },
+          ],
           'no-restricted-syntax': [
             'error',
             ...COMMON_SYNTAX,
