@@ -6,6 +6,7 @@ import { sameAction, type Action } from '@31mus/engine';
 import { SERVER_MESSAGES, type BotChoice, type DevIdentity, type Reaction } from '@31mus/shared';
 
 import { GameClient, type ClientEvent } from '../net/game-client';
+import type { PersonasLoader } from '../net/personas';
 import type { MatchmakerPort } from '../net/room-port';
 import type { KeyValueStore } from '../net/storage';
 
@@ -15,6 +16,8 @@ export interface SessionDeps {
   readonly session: KeyValueStore;
   readonly identity: () => DevIdentity;
   readonly dispatch: (event: ClientEvent, receivedAt: number) => void;
+  /** Catálogo del selector Contra bots (`GET /personas`). */
+  readonly personas: PersonasLoader;
   readonly now?: () => number;
   readonly warn?: (message: string, detail?: unknown) => void;
 }
@@ -42,6 +45,11 @@ export class GameSession {
   /** Se está cambiando de mesa: el cierre de la anterior no significa salir de la partida. */
   get starting(): boolean {
     return this.startingSolo;
+  }
+
+  /** Personajes para el selector (los cachea TanStack Query). */
+  loadPersonas(): ReturnType<PersonasLoader> {
+    return this.deps.personas();
   }
 
   /** Crea una mesa `solo` y devuelve su id. Si había otra abierta, se sale de ella antes. */

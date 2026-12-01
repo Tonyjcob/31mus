@@ -6,9 +6,11 @@ import { vi } from 'vitest';
 import { App, createQueryClient } from '../App';
 import { GameSession } from '../app/game-session';
 import { routes } from '../app/routes';
+import type { PersonasLoader } from '../net/personas';
 import { memoryStore } from '../net/storage';
 import { useTable } from '../store/table-store';
 import { FakeRoom, fakeMatchmaker } from './fake-room';
+import { PERSONAS } from './fixtures';
 
 /** `matchMedia` que cumple todas las consultas: escritorio ancho. */
 export function desktop() {
@@ -20,7 +22,13 @@ export function desktop() {
   }));
 }
 
-export function mount(path: string, options: { joinError?: string } = {}) {
+export interface MountOptions {
+  readonly joinError?: string;
+  /** `GET /personas` simulado; por defecto, el catálogo de las fixtures. */
+  readonly personas?: PersonasLoader;
+}
+
+export function mount(path: string, options: MountOptions = {}) {
   const room = new FakeRoom();
   const matchmaker = fakeMatchmaker(room, options);
   const session = new GameSession({
@@ -30,6 +38,7 @@ export function mount(path: string, options: { joinError?: string } = {}) {
     dispatch: (event, receivedAt) => {
       useTable.getState().dispatch(event, receivedAt);
     },
+    personas: options.personas ?? (() => Promise.resolve(PERSONAS)),
     warn: () => undefined,
   });
   const router = createMemoryRouter(routes, { initialEntries: [path] });

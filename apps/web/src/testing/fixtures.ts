@@ -4,6 +4,7 @@ import {
   gameEventSchema,
   gameViewMessageSchema,
   publicRoomStateSchema,
+  type PersonaCard,
   type ServerMessagePayloads,
 } from '@31mus/shared';
 
@@ -70,3 +71,42 @@ export function roomState(status = 'playing') {
 }
 
 export const AUTHOR = { nickname: 'Lucía', role: 'player', seat: 3 } as const;
+
+/** Catálogo de `GET /personas` como lo da el servidor (barras de `apps/game/src/personas`). */
+export const PERSONAS: readonly PersonaCard[] = [
+  {
+    id: 'abuelo',
+    name: 'El Abuelo',
+    description: 'Conservador. Casi nunca va de farol y solo quiere con jugada segura.',
+    neutral: false,
+    bars: { faroles: 1, envites: 2, ordagos: 1 },
+  },
+  {
+    id: 'faraona',
+    name: 'La Faraona',
+    description: 'Agresiva. Envida mucho y lanza órdagos con facilidad.',
+    neutral: false,
+    bars: { faroles: 3, envites: 5, ordagos: 5 },
+  },
+  {
+    id: 'pollo',
+    name: 'El Pollo',
+    description: 'Faroles constantes: envida fuerte con manos flojas.',
+    neutral: false,
+    bars: { faroles: 5, envites: 4, ordagos: 3 },
+  },
+  {
+    id: 'rosario',
+    name: 'Doña Rosario',
+    description: 'Paciente. Pide mus hasta encontrar mano; muy sólida en pares y juego.',
+    neutral: false,
+    bars: { faroles: 1, envites: 3, ordagos: 2 },
+  },
+  {
+    id: 'neutro',
+    name: 'Bot',
+    description: 'Equilibrado. Sustituye a los jugadores que se desconectan.',
+    neutral: true,
+    bars: { faroles: 3, envites: 3, ordagos: 3 },
+  },
+];

@@ -17,6 +17,7 @@ function setup(room = new FakeRoom()) {
     session: memoryStore(),
     identity: () => IDENTITY,
     dispatch: (event) => events.push(event),
+    personas: () => Promise.resolve([]),
     now: () => 1_000,
     warn: () => undefined,
   });
