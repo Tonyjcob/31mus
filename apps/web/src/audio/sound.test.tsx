@@ -90,4 +90,30 @@ describe('sonidos en la mesa', () => {
     });
     expect(played).toEqual(['shuffle', 'deal', 'turn']);
   });
+
+  it('en la revancha vuelve a sonar el primer reparto, aunque sus ids empiecen otra vez en 1', async () => {
+    const { room, matchmaker, played } = mount('/mesa/sala-1');
+    await waitFor(() => {
+      expect(matchmaker.calls.some((call) => call.kind === 'joinById')).toBe(true);
+    });
+    const deal = () => {
+      room.message(SERVER_MESSAGES.you, { role: 'player', seat: 0, code: null });
+      room.state(roomState());
+      room.message(SERVER_MESSAGES.events, {
+        version: 1,
+        events: [
+          { type: 'handStarted', handNumber: 1, gameNumber: 1, mano: 1 },
+          { type: 'cardsDealt', seat: 0, cards: ['oros-1', 'copas-12', 'espadas-3', 'bastos-7'] },
+        ],
+      });
+      room.message(SERVER_MESSAGES.view, viewMessage({ legal: [] }));
+    };
+    act(deal);
+    // «Otra partida»: la sala nueva vacía el store y la mesa sigue montada.
+    act(() => {
+      useTable.setState(INITIAL_TABLE_STATE);
+    });
+    act(deal);
+    expect(played).toEqual(['shuffle', 'deal', 'shuffle', 'deal']);
+  });
 });

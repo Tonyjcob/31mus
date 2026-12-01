@@ -22,7 +22,11 @@ export function useTableSounds(): void {
   const timeline = table?.timeline;
   const yourSeat = table?.yourSeat ?? null;
   useEffect(() => {
-    if (timeline === undefined) return;
+    // Sin mesa (entre una partida y la revancha) se olvida lo sonado: la nueva empieza sus ids en 1.
+    if (timeline === undefined) {
+      lastId.current = null;
+      return;
+    }
     const newest = timeline.at(-1)?.id ?? 0;
     const after = lastId.current;
     lastId.current = newest;
