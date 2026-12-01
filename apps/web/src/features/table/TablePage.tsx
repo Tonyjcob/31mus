@@ -6,6 +6,7 @@ import { useNavigate, useParams } from 'react-router';
 
 import { Announcer } from '../../a11y/Announcer';
 import { PLAY_PATH } from '../../app/paths';
+import { useTableSounds } from '../../audio/use-table-sounds';
 import { useGameSession } from '../../app/session-context';
 import { useTable } from '../../store/table-store';
 import { TableScreen } from './TableScreen';
@@ -15,6 +16,7 @@ export function TablePage() {
   const session = useGameSession();
   const navigate = useNavigate();
   const connection = useTable((s) => s.connection);
+  useTableSounds();
 
   useEffect(() => {
     let active = true;

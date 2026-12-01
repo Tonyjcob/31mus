@@ -6,6 +6,7 @@ import { vi } from 'vitest';
 import { App, createQueryClient } from '../App';
 import { GameSession } from '../app/game-session';
 import { routes } from '../app/routes';
+import type { SoundName, SoundPlayer } from '../audio/sound';
 import type { PersonasLoader } from '../net/personas';
 import { memoryStore } from '../net/storage';
 import { useTable } from '../store/table-store';
@@ -26,6 +27,8 @@ export interface MountOptions {
   readonly joinError?: string;
   /** `GET /personas` simulado; por defecto, el catálogo de las fixtures. */
   readonly personas?: PersonasLoader;
+  /** Sonidos que se piden (por defecto se apuntan en `played`). */
+  readonly sounds?: SoundPlayer;
 }
 
 export function mount(path: string, options: MountOptions = {}) {
@@ -42,6 +45,10 @@ export function mount(path: string, options: MountOptions = {}) {
     warn: () => undefined,
   });
   const router = createMemoryRouter(routes, { initialEntries: [path] });
-  render(<App session={session} router={router} queryClient={createQueryClient()} />);
-  return { room, router, matchmaker };
+  const played: SoundName[] = [];
+  const sounds = options.sounds ?? { play: (name: SoundName) => played.push(name) };
+  render(
+    <App session={session} router={router} queryClient={createQueryClient()} sounds={sounds} />,
+  );
+  return { room, router, matchmaker, played };
 }
