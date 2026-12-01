@@ -28,22 +28,27 @@ export function SubstituteNotice({
   readonly room: PublicRoomState | null;
   readonly yourSeat: Seat | null;
 }) {
-  const [notice, setNotice] = useState<string | null>(null);
+  // Un objeto nuevo por aviso: si otro se desconecta mientras se ve, el plazo vuelve a empezar.
+  const [notice, setNotice] = useState<{ readonly name: string } | null>(null);
   const previous = useRef<readonly Seat[]>(awaySeats(room));
 
   useEffect(() => {
     const away = awaySeats(room);
     const gone = away.find((seat) => seat !== yourSeat && !previous.current.includes(seat));
     previous.current = away;
-    if (gone === undefined) return;
-    setNotice(seatName(room, gone));
+    if (gone !== undefined) setNotice({ name: seatName(room, gone) });
+  }, [room, yourSeat]);
+
+  // El plazo va aparte: `room` cambia con cada parche del estado y no debe cortarlo.
+  useEffect(() => {
+    if (notice === null) return;
     const timer = setTimeout(() => {
       setNotice(null);
     }, SUBSTITUTE_NOTICE_MS);
     return () => {
       clearTimeout(timer);
     };
-  }, [room, yourSeat]);
+  }, [notice]);
 
   if (notice === null) return null;
   return (
@@ -52,7 +57,7 @@ export function SubstituteNotice({
         <Icon name="bot" size={20} />
       </span>
       <span>
-        <strong className={styles.noticeTitle}>{es.table.substitute.title(notice)}</strong>
+        <strong className={styles.noticeTitle}>{es.table.substitute.title(notice.name)}</strong>
         <span className={styles.noticeDetail}>{es.table.substitute.detail}</span>
       </span>
     </div>
