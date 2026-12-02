@@ -254,6 +254,20 @@ describe('fin de mano', () => {
     expect(within(sheet).queryByText('Tu mano gana a la grande.')).toBeNull();
     expect(within(sheet).queryByRole('button', { name: es.recountStep.seeAll })).toBeNull();
   });
+
+  it('en móvil, el paso que cierra el juego lo dice bajo su frase', async () => {
+    await openTable({
+      view: { ...handOver, phase: { kind: 'handOver', gameWinner: 0 }, scores: [40, 3] },
+      events: [
+        ...events.slice(0, -1),
+        { type: 'gameWon', team: 0, gameNumber: 1 },
+        { type: 'handEnded' },
+      ],
+    });
+    const sheet = screen.getByRole('region', { name: es.table.handOver });
+    expect(within(sheet).getByText(es.recountStep.gameWon(es.score.us))).toBeTruthy();
+    expect(within(sheet).getByText(es.recountStep.closedUs, { exact: false })).toBeTruthy();
+  });
 });
 
 describe('panel móvil', () => {

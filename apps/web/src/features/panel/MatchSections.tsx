@@ -7,10 +7,11 @@ import { cx } from '../../ui/cx';
 import { HandScore } from '../../ui/Scoreboard';
 import { useRecount } from '../recount/RecountContext';
 import { stepPhrase } from '../recount/recount-phrase';
+import { closedText } from '../recount/step-card-model';
 import { seatName } from '../table/table-model';
 import type { TableView } from '../table/use-table-view';
 import styles from './MatchSections.module.css';
-import { historyLines, lanceRows } from './panel-model';
+import { historyLines, lanceRows, teamSide } from './panel-model';
 import { handTally, recountRows } from './recount-model';
 
 export function LancesList({ view, room, timeline }: TableView) {
@@ -123,6 +124,16 @@ export function Recount({
               </span>
               {current !== null && row.state === 'current' && (
                 <p className={styles.recountPhrase}>{stepPhrase(current, table)}</p>
+              )}
+              {current?.closesGame === true && row.state === 'current' && (
+                <p className={styles.recountPhrase}>
+                  <strong className={styles.recountGameWon}>
+                    {es.recountStep.gameWon(
+                      teamSide(current.team, anchor) === 'nosotros' ? es.score.us : es.score.them,
+                    )}
+                  </strong>{' '}
+                  {closedText(current, anchor)}
+                </p>
               )}
             </li>
           ))}

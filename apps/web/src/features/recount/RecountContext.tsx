@@ -47,12 +47,14 @@ export function RecountProvider({ children }: { readonly children: ReactNode }) 
   // La mano en la que se pulsó «Ver todo»; con la siguiente vuelve el paso a paso.
   const [shownAllHand, setShownAllHand] = useState<number | null>(null);
   const timeline = table?.timeline;
-  const steps = useMemo(
-    () => (timeline === undefined ? [] : recountSequence(timeline)),
-    [timeline],
-  );
   const handNumber = table?.view.handNumber ?? null;
   const handOver = table?.view.phase.kind === 'handOver';
+  // Los eventos del fin de mano llegan antes que la vista: hasta que la fase es `handOver` no hay
+  // recuento (si no, se daría por terminado y se anunciaría todo de golpe).
+  const steps = useMemo(
+    () => (timeline === undefined || !handOver ? [] : recountSequence(timeline)),
+    [timeline, handOver],
+  );
   const skipped = reduced || (handNumber !== null && shownAllHand === handNumber);
   const now = useNow(handOver && steps.length > 0 && !skipped);
   const endedAt = timeline === undefined ? null : handEndedAt(timeline);

@@ -163,6 +163,13 @@
   letter-spacing: var(--type-ui-body-tracking);
 }
 
+.recountGameWon {
+  display: block;
+  color: var(--action-primary);
+  font: var(--type-ui-button-l);
+  letter-spacing: var(--type-ui-button-l-tracking);
+}
+
 /* «Ver todo» de la hoja de móvil, como el de la tarjeta del paso. */
 .seeAll {
   min-height: 28px;

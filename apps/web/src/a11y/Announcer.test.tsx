@@ -140,6 +140,9 @@ describe('Announcer en la mesa', () => {
           { type: 'handEnded' },
         ],
       });
+    });
+    // La vista llega después que los eventos: entre medias no se anuncia nada del recuento.
+    act(() => {
       room.message(
         SERVER_MESSAGES.view,
         viewMessage({
