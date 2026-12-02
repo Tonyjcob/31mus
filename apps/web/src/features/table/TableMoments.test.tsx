@@ -9,39 +9,9 @@ import { es } from '../../i18n/es';
 import { INITIAL_TABLE_STATE } from '../../store/table-state';
 import { useTable } from '../../store/table-store';
 import type { FakeRoom } from '../../testing/fake-room';
-import { AUTHOR, roomState, viewMessage } from '../../testing/fixtures';
-import { desktop, mount } from '../../testing/mount-app';
-
-const HANDS = [
-  ['copas-12', 'oros-12', 'espadas-1', 'bastos-7'],
-  ['oros-10', 'copas-11', 'espadas-7', 'bastos-6'],
-  ['oros-1', 'copas-1', 'bastos-5', 'espadas-4'],
-  ['oros-5', 'copas-4', 'espadas-6', 'bastos-2'],
-];
-
-async function openTable(
-  options: { spectator?: boolean; view?: Record<string, unknown>; events?: unknown[] } = {},
-) {
-  const mounted = mount('/mesa/sala-1');
-  await waitFor(() => {
-    expect(mounted.matchmaker.calls.some((call) => call.kind === 'joinById')).toBe(true);
-  });
-  act(() => {
-    const { room } = mounted;
-    room.message(
-      SERVER_MESSAGES.you,
-      options.spectator === true
-        ? { role: 'spectator', seat: null, code: null }
-        : { role: 'player', seat: 0, code: null },
-    );
-    room.state(roomState());
-    if (options.events !== undefined) {
-      room.message(SERVER_MESSAGES.events, { version: 1, events: options.events });
-    }
-    room.message(SERVER_MESSAGES.view, viewMessage({ view: options.view ?? {} }));
-  });
-  return mounted;
-}
+import { AUTHOR } from '../../testing/fixtures';
+import { desktop } from '../../testing/mount-app';
+import { HAND_OVER_EVENTS, HAND_OVER_VIEW, openTable } from '../../testing/open-table';
 
 function lastSent(room: FakeRoom) {
   return room.sent.at(-1);
@@ -162,20 +132,6 @@ describe('panel de escritorio', () => {
 });
 
 describe('fin de mano', () => {
-  const handOver = {
-    phase: { kind: 'handOver', gameWinner: null },
-    pendingSeats: [],
-    revealedHands: HANDS,
-    lances: [{ lance: 'grande', outcome: { kind: 'paso' } }],
-  };
-  // Como los manda el servidor desde H4.1: se enseñan las manos y va un paso por lance (D28).
-  const events = [
-    { type: 'handStarted', handNumber: 1, gameNumber: 1, mano: 1 },
-    { type: 'handRevealed', hands: HANDS },
-    { type: 'lanceCounted', lance: 'grande', team: 0, cards: [HANDS[0], [], [], []] },
-    { type: 'pointsScored', team: 0, points: 1, lance: 'grande', reason: 'recuento' },
-    { type: 'handEnded' },
-  ];
   // Un paso de recuento: la pausa es la de D29 (o un segundo menos si el reloj ya ha corrido).
   const pause = handPauseMs(1) / 1000;
   const nextHand = new RegExp(
@@ -185,7 +141,7 @@ describe('fin de mano', () => {
   it('con movimiento reducido avisa en el tapete y pone el recuento en el panel', async () => {
     // Sin animar el recuento se ve todo a la vez: el fin de mano de siempre (D28).
     desktop({ reducedMotion: true });
-    await openTable({ view: handOver, events });
+    await openTable({ view: HAND_OVER_VIEW, events: HAND_OVER_EVENTS });
     expect(screen.queryByRole('region', { name: es.recountStep.region })).toBeNull();
     expect(screen.getByText(es.table.handOver)).toBeTruthy();
     expect(screen.getByRole('timer', { name: nextHand })).toBeTruthy();
@@ -195,45 +151,8 @@ describe('fin de mano', () => {
     expect(screen.getByText('Pareja de ases · sin juego')).toBeTruthy();
   });
 
-  it('en escritorio cuenta paso a paso y «Ver todo» salta al final', async () => {
-    desktop();
-    const twoSteps = {
-      ...handOver,
-      scores: [1, 1],
-      lances: [
-        { lance: 'grande', outcome: { kind: 'paso' } },
-        { lance: 'chica', outcome: { kind: 'paso' } },
-      ],
-    };
-    await openTable({
-      view: twoSteps,
-      events: [
-        ...events.slice(0, -1),
-        { type: 'lanceCounted', lance: 'chica', team: 1, cards: [[], [], [], HANDS[3]] },
-        { type: 'pointsScored', team: 1, points: 1, lance: 'chica', reason: 'recuento' },
-        { type: 'handEnded' },
-      ],
-    });
-    const card = screen.getByRole('region', { name: es.recountStep.region });
-    expect(within(card).getByRole('heading', { name: 'Grande' })).toBeTruthy();
-    expect(within(card).getByText('+1 Nosotros')).toBeTruthy();
-    expect(within(card).getByText('Tu mano gana a la grande.')).toBeTruthy();
-    // Lo que aún no se ha contado queda pendiente y fuera del marcador.
-    expect(screen.getByText(es.recountStep.pending)).toBeTruthy();
-    expect(document.body.textContent).toContain(es.score.summary(1, 0));
-    await userEvent.click(within(card).getByRole('button', { name: es.recountStep.seeAll }));
-    expect(screen.queryByRole('region', { name: es.recountStep.region })).toBeNull();
-    expect(screen.getByText(es.table.handOver)).toBeTruthy();
-    // El foco no se pierde: se queda en el centro del tapete, donde está el fin de mano.
-    await waitFor(() => {
-      expect(document.activeElement?.textContent).toContain(es.table.handOver);
-    });
-    expect(screen.queryByText(es.recountStep.pending)).toBeNull();
-    expect(document.body.textContent).toContain(es.score.summary(1, 1));
-  });
-
   it('en móvil saca la hoja con las cartas de los cuatro desde la mano', async () => {
-    await openTable({ view: handOver, events });
+    await openTable({ view: HAND_OVER_VIEW, events: HAND_OVER_EVENTS });
     const sheet = screen.getByRole('region', { name: es.table.handOver });
     const names = within(sheet)
       .getAllByRole('listitem')
@@ -244,38 +163,6 @@ describe('fin de mano', () => {
     expect(names[3]).toContain(es.table.you);
     await userEvent.click(within(sheet).getByRole('button', { name: es.panel.close }));
     expect(screen.queryByRole('region', { name: es.table.handOver })).toBeNull();
-  });
-
-  it('en móvil la hoja cuenta paso a paso con la frase y «Ver todo»', async () => {
-    await openTable({ view: handOver, events });
-    const sheet = screen.getByRole('region', { name: es.table.handOver });
-    expect(within(sheet).getByText('Tu mano gana a la grande.')).toBeTruthy();
-    const current = within(sheet)
-      .getAllByRole('listitem')
-      .find((item) => item.getAttribute('aria-current') === 'step');
-    expect(current?.textContent).toContain('Grande');
-    await userEvent.click(within(sheet).getByRole('button', { name: es.recountStep.seeAll }));
-    expect(within(sheet).queryByText('Tu mano gana a la grande.')).toBeNull();
-    await waitFor(() => {
-      expect(document.activeElement).toBe(
-        within(sheet).getByRole('heading', { name: es.panel.recount }),
-      );
-    });
-    expect(within(sheet).queryByRole('button', { name: es.recountStep.seeAll })).toBeNull();
-  });
-
-  it('en móvil, el paso que cierra el juego lo dice bajo su frase', async () => {
-    await openTable({
-      view: { ...handOver, phase: { kind: 'handOver', gameWinner: 0 }, scores: [40, 3] },
-      events: [
-        ...events.slice(0, -1),
-        { type: 'gameWon', team: 0, gameNumber: 1 },
-        { type: 'handEnded' },
-      ],
-    });
-    const sheet = screen.getByRole('region', { name: es.table.handOver });
-    expect(within(sheet).getByText(es.recountStep.gameWon(es.score.us))).toBeTruthy();
-    expect(within(sheet).getByText(es.recountStep.closedUs, { exact: false })).toBeTruthy();
   });
 });
 
@@ -335,31 +222,6 @@ describe('fin de partida', () => {
       mode: 'solo',
       bots: { partner: 'abuelo', rivals: ['pollo', 'faraona'] },
     });
-  });
-
-  it('la tarjeta espera a que acabe el recuento paso a paso', async () => {
-    desktop();
-    await openTable({
-      view: {
-        ...won,
-        revealedHands: HANDS,
-        lances: [{ lance: 'grande', outcome: { kind: 'paso' } }],
-      },
-      events: [
-        { type: 'handStarted', handNumber: 9, gameNumber: 3, mano: 1 },
-        { type: 'handRevealed', hands: HANDS },
-        { type: 'lanceCounted', lance: 'grande', team: 0, cards: [HANDS[0], [], [], []] },
-        { type: 'pointsScored', team: 0, points: 2, lance: 'grande', reason: 'recuento' },
-        { type: 'gameWon', team: 0, gameNumber: 3 },
-        { type: 'matchWon', team: 0 },
-        { type: 'handEnded' },
-      ],
-    });
-    const card = screen.getByRole('region', { name: es.recountStep.region });
-    expect(within(card).getByText(es.recountStep.gameWon(es.score.us))).toBeTruthy();
-    expect(screen.queryByRole('dialog')).toBeNull();
-    await userEvent.click(within(card).getByRole('button', { name: es.recountStep.seeAll }));
-    expect(screen.getByRole('dialog', { name: es.matchOver.won })).toBeTruthy();
   });
 
   it('Esc cierra la tarjeta y deja ver la mesa', async () => {
