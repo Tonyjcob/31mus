@@ -224,6 +224,10 @@ describe('fin de mano', () => {
     await userEvent.click(within(card).getByRole('button', { name: es.recountStep.seeAll }));
     expect(screen.queryByRole('region', { name: es.recountStep.region })).toBeNull();
     expect(screen.getByText(es.table.handOver)).toBeTruthy();
+    // El foco no se pierde: se queda en el centro del tapete, donde está el fin de mano.
+    await waitFor(() => {
+      expect(document.activeElement?.textContent).toContain(es.table.handOver);
+    });
     expect(screen.queryByText(es.recountStep.pending)).toBeNull();
     expect(document.body.textContent).toContain(es.score.summary(1, 1));
   });
@@ -252,6 +256,11 @@ describe('fin de mano', () => {
     expect(current?.textContent).toContain('Grande');
     await userEvent.click(within(sheet).getByRole('button', { name: es.recountStep.seeAll }));
     expect(within(sheet).queryByText('Tu mano gana a la grande.')).toBeNull();
+    await waitFor(() => {
+      expect(document.activeElement).toBe(
+        within(sheet).getByRole('heading', { name: es.panel.recount }),
+      );
+    });
     expect(within(sheet).queryByRole('button', { name: es.recountStep.seeAll })).toBeNull();
   });
 

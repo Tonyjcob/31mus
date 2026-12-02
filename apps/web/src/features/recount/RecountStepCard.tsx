@@ -1,5 +1,8 @@
 // Tarjeta del paso del recuento en el centro del tapete (D28, Penpot: `Mesa — Escritorio, recuento
 // paso a paso`). Mientras dura el recuento sustituye a «Fin de la mano»; al acabar vuelve ese aviso.
+import type { RefObject } from 'react';
+
+import { useFocusFallback } from '../../a11y/use-focus-fallback';
 import { es } from '../../i18n/es';
 import { useTable } from '../../store/table-store';
 import { cx } from '../../ui/cx';
@@ -41,15 +44,25 @@ export interface RecountStepCardProps {
   readonly stage: RecountStage;
   readonly step: RecountStep;
   readonly onShowAll: () => void;
+  /** Adónde va el foco si la tarjeta lo tenía al desaparecer. */
+  readonly focusFallback: RefObject<HTMLElement | null>;
 }
 
-export function RecountStepCard({ table, steps, stage, step, onShowAll }: RecountStepCardProps) {
+export function RecountStepCard({
+  table,
+  steps,
+  stage,
+  step,
+  onShowAll,
+  focusFallback,
+}: RecountStepCardProps) {
+  const ref = useFocusFallback<HTMLElement>(focusFallback);
   const { view, room, timeline, anchor } = table;
   const countdown = useCountdown(table, step);
   const chips = progressChips(steps, stage, recountRows(view, room, timeline, anchor), anchor);
   const side = teamSide(step.team, anchor);
   return (
-    <section aria-label={es.recountStep.region} className={styles.card}>
+    <section ref={ref} aria-label={es.recountStep.region} className={styles.card}>
       <div className={styles.progress}>
         <ol aria-label={es.recountStep.progress} className={styles.chips}>
           {chips.map((chip) => (
