@@ -73,9 +73,7 @@ export function RecountStepCard({
             >
               {chip.label}
               {chip.gain !== null && (
-                <span className={cx(styles.chipGain, styles[chip.gain.side])}>
-                  +{chip.gain.points}
-                </span>
+                <span className={styles[chip.gain.side]}>+{chip.gain.points}</span>
               )}
               {chip.state === 'done' && (
                 <span className={styles.check} aria-hidden="true">
