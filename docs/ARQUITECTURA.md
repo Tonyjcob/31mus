@@ -88,6 +88,13 @@ unión discriminada (`mus` → `discard` → `mus` … → `lance` × 4 → `han
 función pura que devuelve un `Step` (`{ state, events }`). El azar entra por un `Rng` inyectado; la
 semilla nunca está en el estado.
 
+**Recuento (D28, desde H4.1).** Al contar cada lance, el motor emite `lanceCounted` (lance, pareja que
+cobra y, por asiento, las cartas que lo deciden, de `evaluators/deciding-cards`) seguido de sus
+`pointsScored` con motivo `recuento` (u `ordago` si se resolvió un órdago querido). Siempre va detrás
+de `handRevealed`, que se emite una sola vez por mano, así que sus cartas ya son públicas y
+`getEventView` lo deja pasar entero. Las negadas y los dejes salen durante los envites (`negada`,
+`deje`) y no son pasos del recuento.
+
 **API pública** (`src/index.ts`):
 
 | Función | Qué hace |
@@ -161,7 +168,7 @@ falso:
 | `table/table.ts` | Lobby + partida: sentarse, empezar por modo, ceder el asiento al bot y recuperarlo (D7) |
 | `table/lobby.ts` | Asientos, modos y personajes (elegidos al crear; el resto por sorteo, D22) |
 | `table/table-session.ts` | Quién controla cada asiento, pausa sin humanos y cierre por abandono (D20) o tras el fin |
-| `table/match-controller.ts` | Acciones idempotentes (`actionId` + `version`), turnos, bots, pausa entre manos (D19), fin |
+| `table/match-controller.ts` | Acciones idempotentes (`actionId` + `version`), turnos, bots, pausa entre manos según los pasos del recuento (`handPauseMs`, D29), fin |
 | `table/turn-timers.ts` | Plazo de 30 s con acción por tiempo agotado y retardo de 1–3 s de los bots |
 | `table/outbound.ts` | **Único** sitio que construye lo que recibe cada cliente: `getView` y `getEventView` por destinatario |
 | `chat/room-chat.ts` | Chat y reacciones: saneado, autor puesto por el servidor y límites por usuario (D21) |
@@ -200,9 +207,10 @@ Las pantallas siguen el archivo de Penpot (ADR-0005), con los tokens de `package
 | `app/` | Rutas (React Router), `GameSession` (une `net` y `store`), navegación de escritorio y móvil, puntos de corte y preferencia de sonido |
 | `features/bot-picker/` | Selector «Contra bots»: compañero y rivales elegidos o al azar (`botChoice` con `null`) |
 | `features/table/` | Mesa de escritorio y móvil: placas, mano propia, acciones a partir de `legalActions`, lance, momentos (fin de mano, fin de partida, bot sustituto) |
+| `features/recount/` | Recuento paso a paso del fin de mano (D28): pasos desde los eventos `lanceCounted`, ritmo local desde `handEnded`, marcador y juegos en cada paso, cartas resaltadas, frase y tarjeta del paso. El estado local («Ver todo», `prefers-reduced-motion`) va en `RecountProvider`, no en el store |
 | `features/panel/`, `features/reactions/` | Panel con pestañas (lances, historial, recuento, chat, espectadores) y reacciones flotantes |
 | `ui/` | Componentes de Penpot (carta, placa, marcador, botones, avatar, tarjeta de bot…) |
-| `a11y/` | `Announcer`: dos regiones `role="log"` (educada y urgente) con lances, envites y resultados |
+| `a11y/` | `Announcer`: dos regiones `role="log"` (educada y urgente) con lances, envites, resultados y cada paso del recuento; `useFocusFallback` para que el foco no se pierda cuando desaparece un control |
 | `audio/` | Barajar, repartir y turno con Howler; sonidos CC0 de `assets/sounds/` y botón de silencio |
 | `i18n/` | Todos los textos en español |
 
@@ -212,7 +220,13 @@ una mano para el recuento); ESLint impide importar su lógica. La versión de la
 mensajes: una vista más vieja se descarta y una con la misma versión refresca el turno (al reanudar
 tras una desconexión).
 
+**Pausa entre manos (D29).** `handPauseMs(pasos)` (`packages/shared`) da 3 s + 2 s por paso del
+recuento, con un máximo de 11 s. El servidor la usa para programar la siguiente mano y la web para su
+cuenta atrás; la web enseña un paso cada `HAND_PAUSE_PER_STEP_MS` desde que le llega `handEnded`, así
+que acaba antes que la pausa. Los eventos del fin de mano llegan antes que la vista `handOver`: hasta
+entonces no hay pasos.
+
 **Pruebas.** Vitest + Testing Library con una sala falsa (`testing/`); jsdom cuenta como móvil y los
 tests de escritorio fuerzan la consulta de medios. `pnpm --filter @31mus/web test:integration`
 juega una partida `solo` completa y una recarga a mitad de mano contra el servidor real
-(`serve:test`). Los e2e con Playwright llegan en H5.
+(`serve:test`), y comprueba que el recuento de cada mano cuadra con los eventos del servidor. Los e2e con Playwright llegan en H5.
