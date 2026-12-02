@@ -11,6 +11,7 @@ import { stepPhrase } from './recount-phrase';
 import {
   cardMark,
   currentStep,
+  gamesAt,
   handEndedAt,
   RECOUNT_DONE,
   recountSequence,
@@ -176,6 +177,13 @@ describe('marcador paso a paso', () => {
     expect(scoreAt([35, 37], steps, { kind: 'step', index: 0 })).toEqual([32, 35]);
     expect(scoreAt([35, 37], steps, { kind: 'step', index: 2 })).toEqual([35, 35]);
     expect(scoreAt([35, 37], steps, RECOUNT_DONE)).toEqual([35, 37]);
+  });
+
+  it('el juego que cierra un paso aún no visto no cuenta todavía', () => {
+    const closing = [...steps.slice(0, 3), { ...stepOf('juego'), closesGame: true }];
+    expect(gamesAt([0, 1], closing, { kind: 'step', index: 2 })).toEqual([0, 0]);
+    expect(gamesAt([0, 1], closing, { kind: 'step', index: 3 })).toEqual([0, 1]);
+    expect(gamesAt([0, 1], closing, RECOUNT_DONE)).toEqual([0, 1]);
   });
 
   it('el «después» del panel sube con cada paso; el «antes» no cambia', () => {

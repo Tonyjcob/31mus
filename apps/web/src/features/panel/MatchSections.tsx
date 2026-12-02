@@ -5,6 +5,7 @@ import { useId } from 'react';
 import { es } from '../../i18n/es';
 import { cx } from '../../ui/cx';
 import { HandScore } from '../../ui/Scoreboard';
+import { useRecount } from '../recount/RecountContext';
 import { seatName } from '../table/table-model';
 import type { TableView } from '../table/use-table-view';
 import styles from './MatchSections.module.css';
@@ -74,8 +75,10 @@ export function Recount({
   withTally = true,
 }: TableView & { readonly withTally?: boolean }) {
   const titleId = useId();
-  const rows = recountRows(view, room, timeline, anchor);
-  const tally = withTally ? handTally(view, timeline, anchor) : null;
+  // Durante el recuento paso a paso (D28), lo que aún no se ha contado queda pendiente.
+  const { stage } = useRecount();
+  const rows = recountRows(view, room, timeline, anchor, stage);
+  const tally = withTally ? handTally(view, timeline, anchor, stage) : null;
   return (
     <>
       {tally !== null && <HandScore before={tally.before} after={tally.after} />}
@@ -85,7 +88,15 @@ export function Recount({
         </h2>
         <ol className={styles.recount}>
           {rows.map((row) => (
-            <li key={row.lance} className={styles.recountRow}>
+            <li
+              key={row.lance}
+              aria-current={row.state === 'current' ? 'step' : undefined}
+              className={cx(
+                styles.recountRow,
+                row.state === 'current' && styles.recountCurrent,
+                row.state === 'pending' && styles.recountPending,
+              )}
+            >
               <span className={styles.recountLance}>{es.table.lance(row.lance)}</span>
               <span className={styles.recountDetail}>{row.detail}</span>
               <span className={styles.recountPoints}>

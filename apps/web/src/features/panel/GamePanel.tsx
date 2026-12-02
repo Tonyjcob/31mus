@@ -8,6 +8,8 @@ import { useTable } from '../../store/table-store';
 import { Button } from '../../ui/Button';
 import { Scoreboard } from '../../ui/Scoreboard';
 import { ReactionButton, ReactionPicker } from '../reactions/Reactions';
+import { useRecount } from '../recount/RecountContext';
+import { gamesAt, scoreAt } from '../recount/recount-sequence';
 import { bySide } from '../table/seating';
 import type { TableView } from '../table/use-table-view';
 import { ChatTab } from './ChatTab';
@@ -36,10 +38,12 @@ export function PanelScoreboard({
   readonly compact?: boolean;
 }) {
   const { view, room, anchor } = table;
+  // Durante el recuento paso a paso (D28), el marcador sube con cada paso.
+  const { steps, stage } = useRecount();
   return (
     <Scoreboard
-      scores={bySide(view.scores, anchor)}
-      gamesWon={bySide(view.gamesWon, anchor)}
+      scores={bySide(scoreAt(view.scores, steps, stage), anchor)}
+      gamesWon={bySide(gamesAt(view.gamesWon, steps, stage), anchor)}
       gameNumber={view.gameNumber}
       mode={es.table.modes[room?.mode ?? 'solo']}
       compact={compact}

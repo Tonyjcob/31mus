@@ -12,6 +12,8 @@ import { MobilePanel } from '../panel/MobilePanel';
 import { FloatingReaction } from '../reactions/Reactions';
 import { LanceInfo } from './LanceInfo';
 import { MobileTopBar } from './MobileTopBar';
+import { useRecount } from '../recount/RecountContext';
+import { RecountStepCard } from '../recount/RecountStepCard';
 import { HandOverBanner } from './moments/HandOverBanner';
 import { HandOverSheet } from './moments/HandOverSheet';
 import { SubstituteNotice } from './moments/SubstituteNotice';
@@ -52,6 +54,7 @@ function SpectatorReaction() {
 export function DesktopTable(parts: TableParts) {
   const { table, seats, spot, player, ownCanto, lance, reshuffleDeck, ownSeconds } = parts;
   const handOver = table.view.phase.kind === 'handOver';
+  const { steps, stage, step, showAll } = useRecount();
   return (
     <div className={styles.desktop}>
       <div className={styles.center}>
@@ -63,7 +66,15 @@ export function DesktopTable(parts: TableParts) {
           <div className={styles.top}>{spot('top', null)}</div>
           <div className={styles.lance}>
             <SubstituteNotice room={table.room} yourSeat={table.yourSeat} />
-            {handOver ? (
+            {handOver && step !== null ? (
+              <RecountStepCard
+                table={table}
+                steps={steps}
+                stage={stage}
+                step={step}
+                onShowAll={showAll}
+              />
+            ) : handOver ? (
               <HandOverBanner table={table} />
             ) : (
               <LanceInfo lance={lance} reshuffleDeck={reshuffleDeck} />

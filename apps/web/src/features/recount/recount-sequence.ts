@@ -6,6 +6,7 @@ import type { Card, Lance, PerSeat, Score, Seat, Team } from '@31mus/engine';
 import { HAND_PAUSE_PER_STEP_MS } from '@31mus/shared';
 
 import type { TimelineItem } from '../../store/table-state';
+import type { CardMark } from '../../ui/Card';
 import { handItems, teamSide } from '../panel/panel-model';
 
 export interface RecountStep {
@@ -107,8 +108,16 @@ export function scoreAt(final: Score, steps: readonly RecountStep[], stage: Reco
   return score;
 }
 
+/** Juegos ganados en este momento: el que cierra un paso aún no visto no cuenta todavía. */
+export function gamesAt(final: Score, steps: readonly RecountStep[], stage: RecountStage): Score {
+  if (stage.kind === 'done') return final;
+  const games: [number, number] = [final[0], final[1]];
+  for (const step of steps.slice(stage.index + 1)) if (step.closesGame) games[step.team] -= 1;
+  return games;
+}
+
 /** Cómo se pinta una carta enseñada: resaltada con el color de quien cobra, o apagada. */
-export type CardMark = 'nosotros' | 'ellos' | 'dim';
+export type { CardMark };
 
 export function cardMark(
   step: RecountStep | null,

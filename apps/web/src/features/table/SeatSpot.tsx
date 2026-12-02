@@ -10,6 +10,7 @@ import { CardBack, type CardBackSize } from '../../ui/CardBack';
 import { Chip } from '../../ui/Chip';
 import { cx } from '../../ui/cx';
 import { Plate, type PlateLayout } from '../../ui/Plate';
+import { useRecount } from '../recount/RecountContext';
 import type { Position } from './seating';
 import styles from './SeatSpot.module.css';
 import type { SeatModel } from './table-model';
@@ -40,6 +41,7 @@ export function SeatSpot({
   revealedLine = null,
   reaction = null,
 }: SeatSpotProps) {
+  const { markOf } = useRecount();
   return (
     <div className={cx(styles.spot, styles[position])}>
       {canto !== null && (
@@ -68,7 +70,7 @@ export function SeatSpot({
           className={cx(styles.cards, styles.revealed)}
         >
           {revealed.map((card) => (
-            <Card key={card} card={card} size="S" />
+            <Card key={card} card={card} size="S" mark={markOf(model.seat, card)} />
           ))}
         </div>
       )}

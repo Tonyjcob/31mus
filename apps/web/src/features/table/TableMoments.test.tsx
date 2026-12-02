@@ -182,15 +182,50 @@ describe('fin de mano', () => {
     `^Siguiente mano en [${String(pause - 1)}${String(pause)}] segundos$`,
   );
 
-  it('en escritorio avisa en el tapete y pone el recuento en el panel', async () => {
-    desktop();
+  it('con movimiento reducido avisa en el tapete y pone el recuento en el panel', async () => {
+    // Sin animar el recuento se ve todo a la vez: el fin de mano de siempre (D28).
+    desktop({ reducedMotion: true });
     await openTable({ view: handOver, events });
+    expect(screen.queryByRole('region', { name: es.recountStep.region })).toBeNull();
     expect(screen.getByText(es.table.handOver)).toBeTruthy();
     expect(screen.getByRole('timer', { name: nextHand })).toBeTruthy();
     expect(screen.getByRole('heading', { name: es.panel.recount })).toBeTruthy();
     expect(screen.getByText(es.recount.points(1, es.score.us))).toBeTruthy();
     // Las cartas de todos se ven junto a su placa, con su jugada.
     expect(screen.getByText('Pareja de ases · sin juego')).toBeTruthy();
+  });
+
+  it('en escritorio cuenta paso a paso y «Ver todo» salta al final', async () => {
+    desktop();
+    const twoSteps = {
+      ...handOver,
+      scores: [1, 1],
+      lances: [
+        { lance: 'grande', outcome: { kind: 'paso' } },
+        { lance: 'chica', outcome: { kind: 'paso' } },
+      ],
+    };
+    await openTable({
+      view: twoSteps,
+      events: [
+        ...events.slice(0, -1),
+        { type: 'lanceCounted', lance: 'chica', team: 1, cards: [[], [], [], HANDS[3]] },
+        { type: 'pointsScored', team: 1, points: 1, lance: 'chica', reason: 'recuento' },
+        { type: 'handEnded' },
+      ],
+    });
+    const card = screen.getByRole('region', { name: es.recountStep.region });
+    expect(within(card).getByRole('heading', { name: 'Grande' })).toBeTruthy();
+    expect(within(card).getByText('+1 Nosotros')).toBeTruthy();
+    expect(within(card).getByText('Tu mano gana a la grande.')).toBeTruthy();
+    // Lo que aún no se ha contado queda pendiente y fuera del marcador.
+    expect(screen.getByText(es.recountStep.pending)).toBeTruthy();
+    expect(document.body.textContent).toContain(es.score.summary(1, 0));
+    await userEvent.click(within(card).getByRole('button', { name: es.recountStep.seeAll }));
+    expect(screen.queryByRole('region', { name: es.recountStep.region })).toBeNull();
+    expect(screen.getByText(es.table.handOver)).toBeTruthy();
+    expect(screen.queryByText(es.recountStep.pending)).toBeNull();
+    expect(document.body.textContent).toContain(es.score.summary(1, 1));
   });
 
   it('en móvil saca la hoja con las cartas de los cuatro desde la mano', async () => {
@@ -264,6 +299,31 @@ describe('fin de partida', () => {
       mode: 'solo',
       bots: { partner: 'abuelo', rivals: ['pollo', 'faraona'] },
     });
+  });
+
+  it('la tarjeta espera a que acabe el recuento paso a paso', async () => {
+    desktop();
+    await openTable({
+      view: {
+        ...won,
+        revealedHands: HANDS,
+        lances: [{ lance: 'grande', outcome: { kind: 'paso' } }],
+      },
+      events: [
+        { type: 'handStarted', handNumber: 9, gameNumber: 3, mano: 1 },
+        { type: 'handRevealed', hands: HANDS },
+        { type: 'lanceCounted', lance: 'grande', team: 0, cards: [HANDS[0], [], [], []] },
+        { type: 'pointsScored', team: 0, points: 2, lance: 'grande', reason: 'recuento' },
+        { type: 'gameWon', team: 0, gameNumber: 3 },
+        { type: 'matchWon', team: 0 },
+        { type: 'handEnded' },
+      ],
+    });
+    const card = screen.getByRole('region', { name: es.recountStep.region });
+    expect(within(card).getByText(es.recountStep.gameWon(es.score.us))).toBeTruthy();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    await userEvent.click(within(card).getByRole('button', { name: es.recountStep.seeAll }));
+    expect(screen.getByRole('dialog', { name: es.matchOver.won })).toBeTruthy();
   });
 
   it('Esc cierra la tarjeta y deja ver la mesa', async () => {

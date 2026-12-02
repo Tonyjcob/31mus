@@ -145,6 +145,16 @@
   background: var(--bg-raised);
 }
 
+/* El paso que se cuenta ahora: borde oro de 1,5 px (Penpot: `Recuento` en el panel). */
+.recountCurrent {
+  box-shadow: inset 0 0 0 1.5px var(--action-primary);
+}
+
+.recountPending .recountLance,
+.recountPending .recountDetail {
+  color: var(--text-tertiary);
+}
+
 .recountLance {
   color: var(--text-primary);
   font: var(--type-ui-body-strong);

@@ -4,7 +4,7 @@ import { useState } from 'react';
 
 import type { Action, Card as CardId } from '@31mus/engine';
 
-import type { CardSize } from '../../ui/Card';
+import type { CardMark, CardSize } from '../../ui/Card';
 import { ActionBar } from './ActionBar';
 import { discardAction, type ActionsModel } from './actions-model';
 import { OwnHand } from './OwnHand';
@@ -20,6 +20,7 @@ export interface PlayerAreaProps {
   readonly situation: string | null;
   readonly onAct: (action: Action) => void;
   readonly onCortoEnvido: (amount: number) => void;
+  readonly markOf?: (card: CardId) => CardMark | undefined;
 }
 
 export function PlayerArea({
@@ -33,6 +34,7 @@ export function PlayerArea({
   situation,
   onAct,
   onCortoEnvido,
+  markOf,
 }: PlayerAreaProps) {
   const [selected, setSelected] = useState<ReadonlySet<CardId>>(() => new Set());
   const discarding = model.kind === 'discard';
@@ -46,6 +48,7 @@ export function PlayerArea({
         selectable={discarding}
         selected={selected}
         disabled={pending}
+        {...(markOf === undefined ? {} : { markOf })}
         onToggle={(card) => {
           setSelected((current) => {
             const next = new Set(current);
