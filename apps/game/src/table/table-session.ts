@@ -6,9 +6,9 @@ import type { Rng, Seat, Viewer } from '@31mus/engine';
 import {
   BOT_DELAY_MAX_MS,
   BOT_DELAY_MIN_MS,
+  DEFAULT_HAND_PAUSE,
   EMPTY_ROOM_TIMEOUT_MS,
   FINISHED_ROOM_LINGER_MS,
-  HAND_PAUSE_MS,
   SERVER_MESSAGES,
   TURN_TIMEOUT_MS,
   type ActionResultMessage,
@@ -38,7 +38,7 @@ export const DEFAULT_TABLE_TIMING: TableTiming = {
   turnMs: TURN_TIMEOUT_MS,
   botDelayMinMs: BOT_DELAY_MIN_MS,
   botDelayMaxMs: BOT_DELAY_MAX_MS,
-  handPauseMs: HAND_PAUSE_MS,
+  handPause: DEFAULT_HAND_PAUSE,
   emptyRoomMs: EMPTY_ROOM_TIMEOUT_MS,
   finishedLingerMs: FINISHED_ROOM_LINGER_MS,
 };

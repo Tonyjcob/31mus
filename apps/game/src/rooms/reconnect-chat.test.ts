@@ -25,7 +25,7 @@ const TIMING: Partial<TableTiming> = {
   turnMs: 400,
   botDelayMinMs: 1,
   botDelayMaxMs: 3,
-  handPauseMs: 5,
+  handPause: { baseMs: 5, perStepMs: 1, maxMs: 10 },
   emptyRoomMs: 1_000,
 };
 

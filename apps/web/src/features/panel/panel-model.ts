@@ -11,7 +11,7 @@ import {
   type Seat,
   type Team,
 } from '@31mus/engine';
-import { HAND_PAUSE_MS, type PublicRoomState } from '@31mus/shared';
+import { handPauseMs, recountSteps, type PublicRoomState } from '@31mus/shared';
 
 import { es } from '../../i18n/es';
 import type { TimelineItem } from '../../store/table-state';
@@ -168,16 +168,19 @@ export function historyLines(
   return lines;
 }
 
-/** Segundos hasta el siguiente reparto (D19), o `null` si no toca o no se sabe. */
+/** Segundos hasta el siguiente reparto (D19, D29), o `null` si no toca o no se sabe. */
 export function nextHandSeconds(
   view: PlayerView,
   timeline: readonly TimelineItem[],
   now: number,
 ): number | null {
   if (view.phase.kind !== 'handOver' || view.matchWinner !== null) return null;
-  const ended = handItems(timeline).findLast((item) => item.event.type === 'handEnded');
+  const items = handItems(timeline);
+  const ended = items.findLast((item) => item.event.type === 'handEnded');
   if (ended === undefined) return null;
-  return Math.max(0, Math.ceil((ended.at + HAND_PAUSE_MS - now) / 1000));
+  // La misma pausa que el servidor: depende de los pasos del recuento de esta mano.
+  const pause = handPauseMs(recountSteps(items.map((item) => item.event)));
+  return Math.max(0, Math.ceil((ended.at + pause - now) / 1000));
 }
 
 /** Lado de cada pareja: el del asiento desde el que se mira. */

@@ -1,5 +1,5 @@
 // La mesa entera con una sala falsa: panel, chat, reacciones, fin de mano y fin de partida.
-import { CLIENT_MESSAGES, SERVER_MESSAGES } from '@31mus/shared';
+import { CLIENT_MESSAGES, SERVER_MESSAGES, handPauseMs } from '@31mus/shared';
 import { act, cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -168,17 +168,25 @@ describe('fin de mano', () => {
     revealedHands: HANDS,
     lances: [{ lance: 'grande', outcome: { kind: 'paso' } }],
   };
+  // Como los manda el servidor desde H4.1: se enseñan las manos y va un paso por lance (D28).
   const events = [
     { type: 'handStarted', handNumber: 1, gameNumber: 1, mano: 1 },
+    { type: 'handRevealed', hands: HANDS },
+    { type: 'lanceCounted', lance: 'grande', team: 0, cards: [HANDS[0], [], [], []] },
     { type: 'pointsScored', team: 0, points: 1, lance: 'grande', reason: 'recuento' },
     { type: 'handEnded' },
   ];
+  // Un paso de recuento: la pausa es la de D29 (o un segundo menos si el reloj ya ha corrido).
+  const pause = handPauseMs(1) / 1000;
+  const nextHand = new RegExp(
+    `^Siguiente mano en [${String(pause - 1)}${String(pause)}] segundos$`,
+  );
 
   it('en escritorio avisa en el tapete y pone el recuento en el panel', async () => {
     desktop();
     await openTable({ view: handOver, events });
     expect(screen.getByText(es.table.handOver)).toBeTruthy();
-    expect(screen.getByRole('timer', { name: /^Siguiente mano en [78] segundos$/ })).toBeTruthy();
+    expect(screen.getByRole('timer', { name: nextHand })).toBeTruthy();
     expect(screen.getByRole('heading', { name: es.panel.recount })).toBeTruthy();
     expect(screen.getByText(es.recount.points(1, es.score.us))).toBeTruthy();
     // Las cartas de todos se ven junto a su placa, con su jugada.

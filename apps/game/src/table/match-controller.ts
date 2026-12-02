@@ -20,6 +20,8 @@ import {
 } from '@31mus/engine';
 import {
   ACTION_ID_MEMORY,
+  handPauseMs,
+  recountSteps,
   type ActionErrorCode,
   type ActionResultMessage,
   type GameActionMessage,
@@ -57,6 +59,8 @@ export class MatchController {
   private version = 0;
   private readonly turns: TurnTimers;
   private nextHandTimer: TimerHandle | null = null;
+  /** Pasos del recuento de la última mano terminada: fijan la pausa hasta la siguiente (D29). */
+  private lastRecountSteps = 0;
   private readonly results = new ActionMemory(ACTION_ID_MEMORY);
 
   constructor(private readonly deps: MatchControllerDeps) {
@@ -177,6 +181,9 @@ export class MatchController {
     const state = this.state();
     this.version++;
     this.deps.record?.({ at: this.deps.scheduler.now(), actor, action, events, state });
+    if (events.some((event) => event.type === 'handEnded')) {
+      this.lastRecountSteps = recountSteps(events);
+    }
     if (state.matchWinner !== null) {
       this.current = 'finished';
       this.clearTimers();
@@ -188,12 +195,13 @@ export class MatchController {
     this.publish(events);
   }
 
-  /** Arma los turnos pendientes o, al terminar la mano, el reparto de la siguiente (D19). */
+  /** Arma los turnos pendientes o, al terminar la mano, el reparto de la siguiente (D19, D29). */
   private armAfterChange(actorSeat: Seat | null, keepTurns: boolean): void {
     const state = this.state();
     if (state.hand.phase.kind === 'handOver') {
       this.clearTimers();
-      this.nextHandTimer = this.deps.scheduler.schedule(this.deps.timing.handPauseMs, () => {
+      const pause = handPauseMs(this.lastRecountSteps, this.deps.timing.handPause);
+      this.nextHandTimer = this.deps.scheduler.schedule(pause, () => {
         this.guard('siguiente mano', () => {
           this.dealNextHand();
         });
