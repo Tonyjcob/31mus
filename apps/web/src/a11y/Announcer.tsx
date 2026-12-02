@@ -3,6 +3,8 @@
 // que llega después de montarse: al recargar no se repite la mano entera.
 import { useEffect, useRef, useState } from 'react';
 
+import { useRecount } from '../features/recount/RecountContext';
+import { stepAnnouncement } from '../features/recount/step-card-model';
 import { useTableView } from '../features/table/use-table-view';
 import { es } from '../i18n/es';
 import { useTable } from '../store/table-store';
@@ -10,6 +12,9 @@ import { announcements, type Announcement } from './announcements';
 
 /** Cuántos mensajes se dejan en cada región (los nodos nuevos son los que se leen). */
 const KEEP = 4;
+
+/** Ids de los anuncios del recuento: negativos y lejos de los de «Te toca». */
+const STEP_ID_BASE = -1_000_000;
 
 function keep(list: readonly Announcement[], more: readonly Announcement[]) {
   return [...list, ...more].slice(-KEEP);
@@ -22,6 +27,9 @@ export function Announcer() {
   const [urgent, setUrgent] = useState<readonly Announcement[]>([]);
   const lastId = useRef<number | null>(null);
   const turnCount = useRef(0);
+  const { steps, stage } = useRecount();
+  // Pasos del recuento ya anunciados: id del primer paso de la mano y cuántos.
+  const said = useRef<{ readonly first: number; readonly count: number } | null>(null);
 
   const timeline = table?.timeline;
   useEffect(() => {
@@ -53,6 +61,23 @@ export function Announcer() {
       ),
     );
   }, [table, timeline]);
+
+  // Un anuncio por paso del recuento según se enseña (D28); con «Ver todo» o movimiento reducido,
+  // todos los que faltan a la vez y en orden.
+  useEffect(() => {
+    const first = steps[0]?.id;
+    if (table === null || first === undefined) return;
+    const shown = stage.kind === 'done' ? steps.length : stage.index + 1;
+    const before = said.current?.first === first ? said.current.count : 0;
+    if (shown <= before) return;
+    said.current = { first, count: shown };
+    const fresh = steps.slice(before, shown).map((step) => ({
+      id: STEP_ID_BASE - step.id,
+      text: stepAnnouncement(step, table),
+      urgent: false,
+    }));
+    setPolite((list) => keep(list, fresh));
+  }, [table, steps, stage]);
 
   useEffect(() => {
     if (!yourTurn) return;

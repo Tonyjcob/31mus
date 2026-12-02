@@ -6,6 +6,8 @@ import { es } from '../../i18n/es';
 import type { Side } from '../../ui/side';
 import { teamSide } from '../panel/panel-model';
 import type { RecountRow } from '../panel/recount-model';
+import type { TableView } from '../table/use-table-view';
+import { stepPhrase } from './recount-phrase';
 import type { RecountStage, RecountStep } from './recount-sequence';
 
 export type ChipState = 'done' | 'current' | 'pending' | 'notCounted';
@@ -58,4 +60,19 @@ export function closedText(step: RecountStep, anchor: Seat): string {
   return teamSide(step.team, anchor) === 'nosotros'
     ? es.recountStep.closedUs
     : es.recountStep.closedThem;
+}
+
+/** Anuncio `aria-live` de un paso: «Pares: +2 Nosotros. Tu pareja de reyes…». */
+export function stepAnnouncement(step: RecountStep, table: TableView): string {
+  const side = teamSide(step.team, table.anchor);
+  const team = side === 'nosotros' ? es.score.us : es.score.them;
+  const lance = step.ordago ? es.recountStep.ordago(step.lance) : es.table.lance(step.lance);
+  const text = es.recountStep.announce(
+    lance,
+    es.recountStep.gain(step.points, team),
+    stepPhrase(step, table),
+  );
+  return step.closesGame
+    ? `${text} ${es.recountStep.gameWon(team)} ${closedText(step, table.anchor)}`
+    : text;
 }

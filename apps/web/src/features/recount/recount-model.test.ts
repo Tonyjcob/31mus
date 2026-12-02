@@ -8,6 +8,7 @@ import { event, roomState, viewMessage } from '../../testing/fixtures';
 import { handTally, recountRows } from '../panel/recount-model';
 import type { TableView } from '../table/use-table-view';
 import { stepPhrase } from './recount-phrase';
+import { closedText, progressChips, stepAnnouncement } from './step-card-model';
 import {
   cardMark,
   currentStep,
@@ -325,5 +326,58 @@ describe('panel durante el recuento', () => {
     const rows = recountRows(OVER, room, [], 0);
     expect(rows.every((row) => row.points.length === 0 && row.state === 'done')).toBe(true);
     expect(rows[1]?.detail).toBe(es.recount.paso);
+  });
+});
+
+describe('tarjeta del paso', () => {
+  it('fichas: lo contado con sus tantos, el paso de ahora y lo pendiente', () => {
+    const rows = recountRows(OVER, room, FULL, 0, { kind: 'step', index: 2 });
+    const chips = progressChips(steps, { kind: 'step', index: 2 }, rows, 0);
+    expect(chips.map((c) => [c.label, c.state, c.gain])).toEqual([
+      ['Grande', 'done', { side: 'nosotros', points: 5 }],
+      ['Chica', 'done', { side: 'nosotros', points: 1 }],
+      ['Pares', 'current', null],
+      ['Juego', 'pending', null],
+    ]);
+  });
+
+  it('el órdago se nombra en su ficha y su paso cierra la mano', () => {
+    const items = timeline(
+      HAND,
+      { type: 'ordagoResolved', lance: 'grande', winner: 0 },
+      REVEALED,
+      counted('grande', 0, GRANDE_CARDS),
+      scored(0, 13, 'grande', 'ordago'),
+      { type: 'gameWon', team: 0, gameNumber: 1 },
+      { type: 'handEnded' },
+    );
+    const ordago = view({
+      phase: { kind: 'handOver', gameWinner: 0 },
+      scores: [40, 12],
+      revealedHands: HANDS,
+      lances: [{ lance: 'grande', outcome: { kind: 'querido', amount: 40 } }],
+    });
+    const [step] = recountSequence(items);
+    if (step === undefined) throw new Error('sin paso');
+    const stage = { kind: 'step', index: 0 } as const;
+    const chips = progressChips([step], stage, recountRows(ordago, room, items, 0, stage), 0);
+    expect(chips.map((c) => c.label)).toEqual(['Órdago a la grande · querido']);
+    expect(closedText(step, 0)).toBe(es.recountStep.closedOrdago);
+    expect(stepAnnouncement(step, table(ordago, items))).toBe(
+      'Órdago a la grande · querido: +13 Nosotros. Tu mano gana a la grande. ' +
+        'El 3 vale como rey. ¡Juego para Nosotros! Con el órdago querido acaba la mano.',
+    );
+  });
+
+  it('si el juego se cierra antes, lo que queda sale apagado: «no se cuenta»', () => {
+    const closing = { ...stepOf('pares'), closesGame: true };
+    expect(closedText(closing, 0)).toBe(es.recountStep.closedUs);
+    expect(closedText(closing, 1)).toBe(es.recountStep.closedThem);
+    const rows = [
+      { lance: 'juego', detail: es.recountStep.notCountedDetail, points: [], state: 'done' },
+    ] as const;
+    expect(progressChips([], RECOUNT_DONE, rows, 0)).toEqual([
+      { lance: 'juego', label: 'Juego', state: 'notCounted', gain: null },
+    ]);
   });
 });
