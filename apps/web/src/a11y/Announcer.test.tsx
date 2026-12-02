@@ -66,11 +66,13 @@ describe('textos de los anuncios', () => {
       [es.a11y.gameWon(es.score.them, 1), false],
       [es.matchOver.won, true],
     ]);
-    // Si la mano se cuenta paso a paso, el juego lo anuncia el paso que lo cierra.
+    // Si la mano se cuenta paso a paso, el juego lo anuncia el paso que lo cierra y la partida, el
+    // diálogo que se abre al acabar el recuento: nada se adelanta a los pasos.
     const counted = items([
       HAND_START,
       { type: 'lanceCounted', lance: 'grande', team: 1, cards: [[], [], [], []] },
       { type: 'gameWon', team: 1, gameNumber: 1 },
+      { type: 'matchWon', team: 1 },
       { type: 'handEnded' },
     ]);
     expect(announcements(counted, room, 0, 1, 1).map((a) => a.text)).toEqual([es.a11y.handOver]);
