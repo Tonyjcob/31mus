@@ -1,6 +1,6 @@
 // Secciones de la pestaña Partida (Penpot: `Lances`, `Historial` y `Recuento` del panel).
 import type { Seat } from '@31mus/engine';
-import { useId, useRef, type RefObject } from 'react';
+import { useEffect, useId, useRef, type RefObject } from 'react';
 
 import { useFocusFallback } from '../../a11y/use-focus-fallback';
 
@@ -9,6 +9,7 @@ import { cx } from '../../ui/cx';
 import { HandScore } from '../../ui/Scoreboard';
 import { useRecount } from '../recount/RecountContext';
 import { stepPhrase } from '../recount/recount-phrase';
+import type { RecountStep } from '../recount/recount-sequence';
 import { closedText } from '../recount/step-card-model';
 import { seatName } from '../table/table-model';
 import type { TableView } from '../table/use-table-view';
@@ -86,6 +87,33 @@ function SeeAllButton({
 }
 
 /**
+ * La frase del paso de ahora bajo su fila (hoja de móvil) y, si cierra el juego, quién lo gana.
+ * Al aparecer, la fila se desplaza a la vista si quedaba por debajo del borde de la hoja.
+ */
+function StepDetail({ step, table }: { readonly step: RecountStep; readonly table: TableView }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const row = ref.current?.closest('li');
+    // `nearest`: solo se mueve si hace falta; sin animación (prefers-reduced-motion).
+    if (typeof row?.scrollIntoView === 'function') row.scrollIntoView({ block: 'nearest' });
+  }, []);
+  const side = teamSide(step.team, table.anchor);
+  return (
+    <div ref={ref} className={styles.recountStep}>
+      <p className={styles.recountPhrase}>{stepPhrase(step, table)}</p>
+      {step.closesGame && (
+        <p className={styles.recountPhrase}>
+          <strong className={styles.recountGameWon}>
+            {es.recountStep.gameWon(side === 'nosotros' ? es.score.us : es.score.them)}
+          </strong>{' '}
+          {closedText(step, table.anchor)}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/**
  * Recuento por lance y marcador antes y después (fin de mano). Con `withStep` (la hoja de móvil,
  * que no tiene tarjeta en el tapete), «Ver todo» y la frase del paso van aquí.
  */
@@ -138,17 +166,7 @@ export function Recount({
                 ))}
               </span>
               {current !== null && row.state === 'current' && (
-                <p className={styles.recountPhrase}>{stepPhrase(current, table)}</p>
-              )}
-              {current?.closesGame === true && row.state === 'current' && (
-                <p className={styles.recountPhrase}>
-                  <strong className={styles.recountGameWon}>
-                    {es.recountStep.gameWon(
-                      teamSide(current.team, anchor) === 'nosotros' ? es.score.us : es.score.them,
-                    )}
-                  </strong>{' '}
-                  {closedText(current, anchor)}
-                </p>
+                <StepDetail step={current} table={table} />
               )}
             </li>
           ))}

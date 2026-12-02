@@ -155,8 +155,13 @@
   color: var(--text-tertiary);
 }
 
-.recountPhrase {
+.recountStep {
+  display: flex;
+  flex-direction: column;
   grid-column: 1 / -1;
+}
+
+.recountPhrase {
   margin: 0;
   color: var(--text-secondary);
   font: var(--type-ui-body);
