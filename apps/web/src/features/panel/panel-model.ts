@@ -38,7 +38,8 @@ export function lastLance(view: PlayerView): 'juego' | 'punto' {
   return juego !== null && !juego.includes(true) ? 'punto' : 'juego';
 }
 
-function handLances(view: PlayerView): readonly Lance[] {
+/** Los cuatro lances de la mano en orden: grande, chica, pares y juego o punto. */
+export function handLances(view: PlayerView): readonly Lance[] {
   return ['grande', 'chica', 'pares', lastLance(view)];
 }
 

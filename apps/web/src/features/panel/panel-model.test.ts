@@ -233,14 +233,30 @@ describe('recuento', () => {
 
   it('explica cada lance y los tantos de cada pareja', () => {
     expect(recountRows(over, room, items, 0)).toEqual([
-      { lance: 'grande', detail: 'Envite de 2 querido', points: [{ side: 'ellos', points: 2 }] },
-      { lance: 'chica', detail: es.recount.rechazado, points: [{ side: 'nosotros', points: 1 }] },
+      {
+        lance: 'grande',
+        detail: 'Envite de 2 querido',
+        points: [{ side: 'ellos', points: 2 }],
+        state: 'done',
+      },
+      {
+        lance: 'chica',
+        detail: es.recount.rechazado,
+        points: [{ side: 'nosotros', points: 1 }],
+        state: 'done',
+      },
       {
         lance: 'pares',
         detail: 'Pareja de reyes y pareja de ases',
         points: [{ side: 'nosotros', points: 2 }],
+        state: 'done',
       },
-      { lance: 'juego', detail: '33 de El Pollo', points: [{ side: 'ellos', points: 2 }] },
+      {
+        lance: 'juego',
+        detail: '33 de El Pollo',
+        points: [{ side: 'ellos', points: 2 }],
+        state: 'done',
+      },
     ]);
   });
 
