@@ -241,6 +241,19 @@ describe('fin de mano', () => {
     await userEvent.click(within(sheet).getByRole('button', { name: es.panel.close }));
     expect(screen.queryByRole('region', { name: es.table.handOver })).toBeNull();
   });
+
+  it('en móvil la hoja cuenta paso a paso con la frase y «Ver todo»', async () => {
+    await openTable({ view: handOver, events });
+    const sheet = screen.getByRole('region', { name: es.table.handOver });
+    expect(within(sheet).getByText('Tu mano gana a la grande.')).toBeTruthy();
+    const current = within(sheet)
+      .getAllByRole('listitem')
+      .find((item) => item.getAttribute('aria-current') === 'step');
+    expect(current?.textContent).toContain('Grande');
+    await userEvent.click(within(sheet).getByRole('button', { name: es.recountStep.seeAll }));
+    expect(within(sheet).queryByText('Tu mano gana a la grande.')).toBeNull();
+    expect(within(sheet).queryByRole('button', { name: es.recountStep.seeAll })).toBeNull();
+  });
 });
 
 describe('panel móvil', () => {

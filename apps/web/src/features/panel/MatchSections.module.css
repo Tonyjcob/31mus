@@ -155,6 +155,31 @@
   color: var(--text-tertiary);
 }
 
+.recountPhrase {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--text-secondary);
+  font: var(--type-ui-body);
+  letter-spacing: var(--type-ui-body-tracking);
+}
+
+/* «Ver todo» de la hoja de móvil, como el de la tarjeta del paso. */
+.seeAll {
+  min-height: 28px;
+  padding: 6px var(--space-12);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--bg-raised);
+  color: var(--text-primary);
+  font: var(--type-ui-caption);
+  letter-spacing: var(--type-ui-caption-tracking);
+  cursor: pointer;
+}
+
+.seeAll:hover {
+  background: var(--bg-hover);
+}
+
 .recountLance {
   color: var(--text-primary);
   font: var(--type-ui-body-strong);

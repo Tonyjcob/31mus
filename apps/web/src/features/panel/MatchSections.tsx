@@ -6,6 +6,7 @@ import { es } from '../../i18n/es';
 import { cx } from '../../ui/cx';
 import { HandScore } from '../../ui/Scoreboard';
 import { useRecount } from '../recount/RecountContext';
+import { stepPhrase } from '../recount/recount-phrase';
 import { seatName } from '../table/table-model';
 import type { TableView } from '../table/use-table-view';
 import styles from './MatchSections.module.css';
@@ -66,26 +67,36 @@ export function History({ view, room, timeline, anchor }: TableView) {
   );
 }
 
-/** Recuento por lance y marcador antes y después (fin de mano). */
+/**
+ * Recuento por lance y marcador antes y después (fin de mano). Con `withStep` (la hoja de móvil,
+ * que no tiene tarjeta en el tapete), «Ver todo» y la frase del paso van aquí.
+ */
 export function Recount({
-  view,
-  room,
-  timeline,
-  anchor,
   withTally = true,
-}: TableView & { readonly withTally?: boolean }) {
+  withStep = false,
+  ...table
+}: TableView & { readonly withTally?: boolean; readonly withStep?: boolean }) {
+  const { view, room, timeline, anchor } = table;
   const titleId = useId();
   // Durante el recuento paso a paso (D28), lo que aún no se ha contado queda pendiente.
-  const { stage } = useRecount();
+  const { stage, step, showAll } = useRecount();
+  const current = withStep ? step : null;
   const rows = recountRows(view, room, timeline, anchor, stage);
   const tally = withTally ? handTally(view, timeline, anchor, stage) : null;
   return (
     <>
       {tally !== null && <HandScore before={tally.before} after={tally.after} />}
       <section aria-labelledby={titleId} className={styles.section}>
-        <h2 id={titleId} className={styles.title}>
-          {es.panel.recount}
-        </h2>
+        <header className={styles.header}>
+          <h2 id={titleId} className={styles.title}>
+            {es.panel.recount}
+          </h2>
+          {current !== null && (
+            <button type="button" className={styles.seeAll} onClick={showAll}>
+              {es.recountStep.seeAll}
+            </button>
+          )}
+        </header>
         <ol className={styles.recount}>
           {rows.map((row) => (
             <li
@@ -110,6 +121,9 @@ export function Recount({
                   </span>
                 ))}
               </span>
+              {current !== null && row.state === 'current' && (
+                <p className={styles.recountPhrase}>{stepPhrase(current, table)}</p>
+              )}
             </li>
           ))}
         </ol>
