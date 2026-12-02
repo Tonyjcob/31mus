@@ -2,12 +2,13 @@
  * Cobro de tantos, cierre de juego y recuento (REGLAS_MUS.md §5.2–5.4 y §6).
  * En cuanto una pareja llega a 40 gana el juego al instante y no se cuenta nada más.
  */
-import { jugadaPoints, lanceWinner } from '../evaluators/lances.js';
+import { decidingCards } from '../evaluators/deciding-cards.js';
+import { jugadaPoints, lancePlayers, lanceWinner } from '../evaluators/lances.js';
 import { defined } from '../invariant.js';
 import type { Lance } from '../evaluators/lances.js';
 import type { PointsReason } from '../events.js';
 import { GAMES_TO_WIN_MATCH, PASO_POINTS, POINTS_TO_WIN_GAME } from '../rules.js';
-import { teamOf } from '../seat.js';
+import { teamOf, teamSeats } from '../seat.js';
 import type { Seat, Team } from '../seat.js';
 import type { LanceRecord, MatchState, Score } from '../state.js';
 import { emit, setPhase, updateState } from '../step.js';
@@ -51,13 +52,31 @@ export function addPoints(
   return { step: next, gameOver: true };
 }
 
-/** Termina la mano: los cuatro enseñan sus cartas (D16). */
+/** Los cuatro enseñan sus cartas (D16), una sola vez por mano. */
+export function revealHand(step: Step): Step {
+  if (step.events.some((e) => e.type === 'handRevealed')) return step;
+  return emit(step, { type: 'handRevealed', hands: step.state.hand.hands });
+}
+
+/**
+ * Un paso del recuento o el órdago querido (D28): quién se lleva el lance y con qué cartas.
+ * Enseña antes las manos, porque esas cartas salen en el evento.
+ */
+export function countLance(step: Step, lance: Lance, team: Team, seats: readonly Seat[]): Step {
+  const revealed = revealHand(step);
+  return emit(revealed, {
+    type: 'lanceCounted',
+    lance,
+    team,
+    cards: decidingCards(lance, revealed.state.hand.hands, seats),
+  });
+}
+
+/** Termina la mano: enseña las cartas si aún no se habían enseñado (D16). */
 export function endHand(step: Step, gameWinner: Team | null): Step {
-  return emit(
-    setPhase(step, { kind: 'handOver', gameWinner }),
-    { type: 'handRevealed', hands: step.state.hand.hands },
-    { type: 'handEnded' },
-  );
+  return emit(revealHand(setPhase(step, { kind: 'handOver', gameWinner })), {
+    type: 'handEnded',
+  });
 }
 
 /** Ganador de un lance que se juega (hay al menos un jugador con jugada). */
@@ -74,6 +93,18 @@ export function ordagoWinner(state: MatchState, lance: Lance): Seat {
 interface Award {
   readonly team: Team;
   readonly points: number;
+}
+
+/**
+ * Asientos cuyas cartas cuentan en el lance: en pares y juego, los de la pareja que cobra con
+ * jugada (cobran los dos); en grande, chica y punto, solo el ganador.
+ */
+function countedSeats(state: MatchState, lance: Lance, team: Team): readonly Seat[] {
+  if (lance === 'pares' || lance === 'juego') {
+    const players = lancePlayers(lance, state.hand.hands);
+    return teamSeats(team).filter((seat) => players.includes(seat));
+  }
+  return [winnerOf(state, lance)];
 }
 
 /** Lo que se cobra de un lance en el recuento (§5.2–5.3, §6). */
@@ -109,13 +140,22 @@ function award(state: MatchState, { lance, outcome }: LanceRecord): Award | null
   }
 }
 
-/** Recuento en orden estricto: grande → chica → pares → juego o punto (§6). */
+/**
+ * Recuento en orden estricto: grande → chica → pares → juego o punto (§6). Primero se enseñan las
+ * manos y luego va un paso por lance que cobra (D28), hasta el que cierre el juego.
+ */
 export function recount(step: Step): Step {
-  let current = step;
+  let current = revealHand(step);
   for (const record of step.state.hand.lances) {
     const won = award(current.state, record);
     if (won === null) continue;
-    const scored = addPoints(current, won.team, won.points, record.lance, 'recuento');
+    const counted = countLance(
+      current,
+      record.lance,
+      won.team,
+      countedSeats(current.state, record.lance, won.team),
+    );
+    const scored = addPoints(counted, won.team, won.points, record.lance, 'recuento');
     if (scored.gameOver) return endHand(scored.step, won.team);
     current = scored.step;
   }

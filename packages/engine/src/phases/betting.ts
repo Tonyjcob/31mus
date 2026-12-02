@@ -17,7 +17,7 @@ import { emit, setPhase } from '../step.js';
 import type { Step } from '../step.js';
 import { defined, first } from '../invariant.js';
 import { closeLance, respondersTo } from './lances.js';
-import { addPoints, endHand, ordagoWinner } from './scoring.js';
+import { addPoints, countLance, endHand, ordagoWinner } from './scoring.js';
 
 function range(from: number, to: number): number[] {
   return to < from ? [] : Array.from({ length: to - from + 1 }, (_, i) => from + i);
@@ -118,7 +118,13 @@ function respond(step: Step, phase: LancePhase, bet: Bet, response: BetResponse)
 function resolveOrdago(step: Step, phase: LancePhase): Step {
   const winner = ordagoWinner(step.state, phase.lance);
   const team = teamOf(winner);
-  const resolved = emit(step, { type: 'ordagoResolved', lance: phase.lance, winner });
+  // Se enseñan las manos y se muestra el lance como un paso del recuento con el ganador (D28).
+  const resolved = countLance(
+    emit(step, { type: 'ordagoResolved', lance: phase.lance, winner }),
+    phase.lance,
+    team,
+    [winner],
+  );
   // Llega a 40 de golpe: cobra lo que le falte.
   const missing = POINTS_TO_WIN_GAME - step.state.scores[team];
   const scored = addPoints(resolved, team, missing, phase.lance, 'ordago');

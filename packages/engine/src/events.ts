@@ -41,6 +41,17 @@ export type GameEvent =
   | { readonly type: 'betSpoken'; readonly seat: Seat; readonly action: BetAction }
   | { readonly type: 'lanceClosed'; readonly lance: Lance; readonly outcome: LanceOutcome }
   | { readonly type: 'ordagoResolved'; readonly lance: Lance; readonly winner: Seat }
+  /**
+   * Un paso del recuento (D28) o el órdago querido: la pareja que se lleva el lance y, por asiento,
+   * las cartas que lo deciden (vacío en los demás). Va tras `handRevealed`, así que esas cartas ya
+   * son públicas, y lo siguen los `pointsScored` del lance.
+   */
+  | {
+      readonly type: 'lanceCounted';
+      readonly lance: Lance;
+      readonly team: Team;
+      readonly cards: PerSeat<readonly Card[]>;
+    }
   | {
       readonly type: 'pointsScored';
       readonly team: Team;
@@ -76,6 +87,7 @@ export function getEventView(event: GameEvent, viewer: Viewer): GameEvent | null
     case 'betSpoken':
     case 'lanceClosed':
     case 'ordagoResolved':
+    case 'lanceCounted':
     case 'pointsScored':
     case 'gameWon':
     case 'matchWon':

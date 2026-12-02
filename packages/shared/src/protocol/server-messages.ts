@@ -110,6 +110,13 @@ export const gameEventSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('betSpoken'), seat: seatSchema, action: betActionSchema }),
   z.object({ type: z.literal('lanceClosed'), lance: lanceSchema, outcome: lanceOutcomeSchema }),
   z.object({ type: z.literal('ordagoResolved'), lance: lanceSchema, winner: seatSchema }),
+  // Paso del recuento (D28): las cartas van tras `handRevealed`, ya son públicas.
+  z.object({
+    type: z.literal('lanceCounted'),
+    lance: lanceSchema,
+    team: teamSchema,
+    cards: perSeat(cardsSchema),
+  }),
   z.object({
     type: z.literal('pointsScored'),
     team: teamSchema,

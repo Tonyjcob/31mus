@@ -143,12 +143,21 @@ describe('apuesta máxima (D14) y órdago (§5.4)', () => {
     expect(state.gamesWon).toEqual([1, 0]);
     expect(state.hand.phase).toEqual({ kind: 'handOver', gameWinner: 0 });
     expect(state.hand.lances).toEqual([]);
-    expect(events.map((e) => e.type).slice(-4)).toEqual([
+    // Se enseñan las manos y el órdago se muestra como un paso del recuento (D28).
+    expect(events.map((e) => e.type).slice(-6)).toEqual([
+      'ordagoResolved',
+      'handRevealed',
+      'lanceCounted',
       'pointsScored',
       'gameWon',
-      'handRevealed',
       'handEnded',
     ]);
+    expect(events).toContainEqual({
+      type: 'lanceCounted',
+      lance: 'grande',
+      team: 0,
+      cards: [state.hand.hands[0], [], [], []],
+    });
   });
 
   it('órdago rechazado: negada si es la primera apuesta, deje si es una subida', () => {

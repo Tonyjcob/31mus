@@ -83,6 +83,12 @@ export function formatEvent(event: GameEvent, who: (seat: Seat) => string): stri
     case 'ordagoResolved':
     case 'handEnded':
       return null;
+    case 'lanceCounted': {
+      const shown = event.cards.flatMap((cards, seat) =>
+        cards.length === 0 ? [] : [`${who(seat as Seat)}: ${formatCards(cards)}`],
+      );
+      return `· Recuento de ${event.lance} para la pareja ${String(event.team)} — ${shown.join(' | ')}`;
+    }
     case 'pointsScored':
       return `  Pareja ${String(event.team)} +${String(event.points)} (${event.lance}, ${event.reason})`;
     case 'gameWon':
