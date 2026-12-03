@@ -166,6 +166,8 @@
 }
 
 .before {
+  /* «37 →» no se parte en dos líneas cuando el panel va justo. */
+  white-space: nowrap;
   color: var(--text-tertiary);
   font: var(--type-ui-body);
   letter-spacing: var(--type-ui-body-tracking);

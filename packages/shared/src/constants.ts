@@ -22,8 +22,14 @@ export const DEFAULT_WEB_PORT = 5173;
 
 // --- Servidor de juego (H3, ADR-0004) ---
 
-/** Pausa tras el fin de mano antes de repartir la siguiente; sin botón «listo» (D19). */
-export const HAND_PAUSE_MS = 8_000;
+/**
+ * Pausa tras el fin de mano antes de repartir la siguiente, sin botón «listo» (D19). Depende del
+ * recuento paso a paso (D29): una base más un tanto por paso, con un tope. La calcula
+ * `handPauseMs` (`hand-pause.ts`), que usan el servidor y la web.
+ */
+export const HAND_PAUSE_BASE_MS = 3_000;
+export const HAND_PAUSE_PER_STEP_MS = 2_000;
+export const HAND_PAUSE_MAX_MS = 11_000;
 
 /** Sin humanos conectados, la partida se pausa; pasado este tiempo, se cierra como abandonada (D20). */
 export const EMPTY_ROOM_TIMEOUT_MS = 10 * 60_000;

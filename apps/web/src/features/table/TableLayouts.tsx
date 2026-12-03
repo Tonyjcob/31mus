@@ -2,7 +2,7 @@
 // lados, tú abajo y el panel a la derecha. Móvil: barra con marcador, tapete compacto, tu placa,
 // tu mano y tus acciones, y la hoja inferior.
 import type { Seat } from '@31mus/engine';
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 
 import { es } from '../../i18n/es';
 import { Canto } from '../../ui/Canto';
@@ -12,6 +12,8 @@ import { MobilePanel } from '../panel/MobilePanel';
 import { FloatingReaction } from '../reactions/Reactions';
 import { LanceInfo } from './LanceInfo';
 import { MobileTopBar } from './MobileTopBar';
+import { useRecount } from '../recount/RecountContext';
+import { RecountStepCard } from '../recount/RecountStepCard';
 import { HandOverBanner } from './moments/HandOverBanner';
 import { HandOverSheet } from './moments/HandOverSheet';
 import { SubstituteNotice } from './moments/SubstituteNotice';
@@ -52,6 +54,9 @@ function SpectatorReaction() {
 export function DesktopTable(parts: TableParts) {
   const { table, seats, spot, player, ownCanto, lance, reshuffleDeck, ownSeconds } = parts;
   const handOver = table.view.phase.kind === 'handOver';
+  const { steps, stage, step, showAll } = useRecount();
+  // Si la tarjeta del paso tenía el foco al irse, el foco se queda en el centro del tapete.
+  const lanceRef = useRef<HTMLDivElement>(null);
   return (
     <div className={styles.desktop}>
       <div className={styles.center}>
@@ -61,9 +66,18 @@ export function DesktopTable(parts: TableParts) {
         <section aria-label={es.table.felt} className={cx(styles.felt, styles.feltDesktop)}>
           <SpectatorReaction />
           <div className={styles.top}>{spot('top', null)}</div>
-          <div className={styles.lance}>
+          <div ref={lanceRef} tabIndex={-1} className={styles.lance}>
             <SubstituteNotice room={table.room} yourSeat={table.yourSeat} />
-            {handOver ? (
+            {handOver && step !== null ? (
+              <RecountStepCard
+                table={table}
+                steps={steps}
+                stage={stage}
+                step={step}
+                onShowAll={showAll}
+                focusFallback={lanceRef}
+              />
+            ) : handOver ? (
               <HandOverBanner table={table} />
             ) : (
               <LanceInfo lance={lance} reshuffleDeck={reshuffleDeck} />

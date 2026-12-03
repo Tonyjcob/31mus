@@ -16,7 +16,7 @@ const RANK_PLURALS: Record<MusRank, string> = {
   12: 'reyes',
 };
 
-const LANCE_ARTICLE: Record<Lance, string> = {
+export const LANCE_ARTICLE: Record<Lance, string> = {
   grande: 'a la grande',
   chica: 'a la chica',
   pares: 'a pares',

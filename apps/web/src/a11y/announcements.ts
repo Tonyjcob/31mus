@@ -33,6 +33,9 @@ export function announcements(
         line.speaker === null ? `${line.text}.` : es.a11y.spoken(line.speaker.name, line.text),
       ]),
   );
+  // Si la mano se cuenta paso a paso, el juego ganado lo dice el paso que lo cierra (D28) y la
+  // partida, el diálogo de fin de partida, que se abre con el foco al acabar el recuento.
+  const counted = fresh.some((item) => item.event.type === 'lanceCounted');
   const out: Announcement[] = [];
   for (const { id, event } of fresh) {
     const line = spoken.get(id);
@@ -48,11 +51,13 @@ export function announcements(
         out.push({ id, text: es.a11y.handOver, urgent: false });
         break;
       case 'gameWon': {
+        if (counted) break;
         const team = ours(event.team) ? es.score.us : es.score.them;
         out.push({ id, text: es.a11y.gameWon(team, event.gameNumber), urgent: false });
         break;
       }
       case 'matchWon':
+        if (counted) break;
         out.push({
           id,
           text: ours(event.team) ? es.matchOver.won : es.matchOver.lost,

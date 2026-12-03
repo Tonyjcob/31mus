@@ -16,22 +16,32 @@ import type { PublicRoomState } from '@31mus/shared';
 
 import { es } from '../../i18n/es';
 import type { TimelineItem } from '../../store/table-state';
+import {
+  RECOUNT_DONE,
+  recountSequence,
+  scoreAt,
+  type RecountStage,
+} from '../recount/recount-sequence';
 import type { Side } from '../../ui/side';
 import { bySide } from '../table/seating';
 import { seatName } from '../table/table-model';
 import { paresText } from './jugadas';
-import { handEvents, ordagoQuerido } from './panel-model';
+import { handEvents, handLances, ordagoQuerido } from './panel-model';
 
 export interface SidePoints {
   readonly side: Side;
   readonly points: number;
 }
 
+/** En el recuento paso a paso (D28): ya contado, el que se enseña ahora o aún por contar. */
+export type RecountRowState = 'done' | 'current' | 'pending';
+
 export interface RecountRow {
   readonly lance: Lance;
   readonly detail: string;
   /** Tantos que se llevó cada pareja en ese lance; vacío si no se sabe (tras recargar). */
   readonly points: readonly SidePoints[];
+  readonly state: RecountRowState;
 }
 
 function lancePoints(events: readonly GameEvent[], lance: Lance): Score {
@@ -81,47 +91,84 @@ function jugadas(
   }
 }
 
+/** El detalle de un lance según cómo se cerró (lo de H4). */
+function outcomeDetail(
+  view: PlayerView,
+  room: PublicRoomState | null,
+  events: readonly GameEvent[],
+  { lance, outcome }: PlayerView['lances'][number],
+): string {
+  const r = es.recount;
+  switch (outcome.kind) {
+    case 'querido':
+      return ordagoQuerido(events, lance) ? r.ordagoQuerido : r.querido(outcome.amount);
+    case 'rechazado':
+      return r.rechazado;
+    case 'noJugado':
+      return r.noJugado;
+    case 'paso':
+    case 'sinEnvite': {
+      const team = recuentoTeam(events, lance);
+      const described =
+        lance === 'grande' || lance === 'chica' || team === null
+          ? null
+          : jugadas(lance, team, view, room);
+      return described ?? (outcome.kind === 'paso' ? r.paso : es.lanceStatus.sinEnvite);
+    }
+  }
+}
+
+/**
+ * Filas del recuento del fin de mano. En una mano normal, una por lance jugado, como en H4. Si el
+ * juego se cerró en la mano (una negada, un paso del recuento o un órdago querido), las cuatro: el
+ * lance del órdago, «No se cuenta» en lo que ya no se cobra y «No se juega» en lo que no llegó a
+ * jugarse. Con `stage` en un paso, lo que viene después queda «Pendiente» y sin tantos (D28).
+ */
 export function recountRows(
   view: PlayerView,
   room: PublicRoomState | null,
   timeline: readonly TimelineItem[],
   anchor: Seat,
+  stage: RecountStage = RECOUNT_DONE,
 ): readonly RecountRow[] {
   const events = handEvents(timeline);
   const known = events.some((e) => e.type === 'handStarted');
-  return view.lances.map(({ lance, outcome }) => {
-    const r = es.recount;
-    let detail: string;
-    switch (outcome.kind) {
-      case 'querido':
-        detail = ordagoQuerido(events, lance) ? r.ordagoQuerido : r.querido(outcome.amount);
-        break;
-      case 'rechazado':
-        detail = r.rechazado;
-        break;
-      case 'noJugado':
-        detail = r.noJugado;
-        break;
-      case 'paso':
-      case 'sinEnvite': {
-        const team = recuentoTeam(events, lance);
-        const described =
-          lance === 'grande' || lance === 'chica' || team === null
-            ? null
-            : jugadas(lance, team, view, room);
-        detail = described ?? (outcome.kind === 'paso' ? r.paso : es.lanceStatus.sinEnvite);
-        break;
-      }
-    }
+  const steps = recountSequence(timeline);
+  const closed = view.phase.kind === 'handOver' && view.phase.gameWinner !== null;
+  const lances = closed ? handLances(view) : view.lances.map((record) => record.lance);
+  const sides: readonly Side[] = ['nosotros', 'ellos'];
+  return lances.map((lance) => {
+    const record = view.lances.find((l) => l.lance === lance);
+    const index = steps.findIndex((step) => step.lance === lance);
+    const step = steps[index];
     const scored = bySide(lancePoints(events, lance), anchor);
-    const sides: readonly Side[] = ['nosotros', 'ellos'];
     const points = known
       ? sides.flatMap((side, i) => {
           const value = scored[i] ?? 0;
           return value > 0 ? [{ side, points: value }] : [];
         })
       : [];
-    return { lance, detail, points };
+    let detail: string;
+    if (step?.ordago === true) detail = es.recount.ordagoQuerido;
+    else if (record === undefined) detail = es.recount.noJugado;
+    else if (
+      closed &&
+      known &&
+      step === undefined &&
+      points.length === 0 &&
+      record.outcome.kind !== 'noJugado'
+    )
+      detail = es.recountStep.notCountedDetail;
+    else detail = outcomeDetail(view, room, events, record);
+    const state: RecountRowState =
+      stage.kind === 'done' || step === undefined || index < stage.index
+        ? 'done'
+        : index === stage.index
+          ? 'current'
+          : 'pending';
+    return state === 'pending'
+      ? { lance, detail: es.recountStep.pending, points: [], state }
+      : { lance, detail, points, state };
   });
 }
 
@@ -130,12 +177,15 @@ export function handTally(
   view: PlayerView,
   timeline: readonly TimelineItem[],
   anchor: Seat,
+  stage: RecountStage = RECOUNT_DONE,
 ): { readonly before: Score; readonly after: Score } | null {
   const events = handEvents(timeline);
   if (!events.some((e) => e.type === 'handStarted')) return null;
   const won: [number, number] = [0, 0];
   for (const e of events) if (e.type === 'pointsScored') won[e.team] += e.points;
-  const after = view.scores;
-  const before: Score = [after[0] - won[0], after[1] - won[1]];
+  const final = view.scores;
+  const before: Score = [final[0] - won[0], final[1] - won[1]];
+  // Durante el recuento paso a paso, el marcador suma paso a paso (D28).
+  const after = scoreAt(final, recountSequence(timeline), stage);
   return { before: bySide(before, anchor), after: bySide(after, anchor) };
 }

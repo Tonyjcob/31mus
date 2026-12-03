@@ -1,5 +1,5 @@
 // La mesa entera con una sala falsa: panel, chat, reacciones, fin de mano y fin de partida.
-import { CLIENT_MESSAGES, SERVER_MESSAGES } from '@31mus/shared';
+import { CLIENT_MESSAGES, SERVER_MESSAGES, handPauseMs } from '@31mus/shared';
 import { act, cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -9,39 +9,9 @@ import { es } from '../../i18n/es';
 import { INITIAL_TABLE_STATE } from '../../store/table-state';
 import { useTable } from '../../store/table-store';
 import type { FakeRoom } from '../../testing/fake-room';
-import { AUTHOR, roomState, viewMessage } from '../../testing/fixtures';
-import { desktop, mount } from '../../testing/mount-app';
-
-const HANDS = [
-  ['copas-12', 'oros-12', 'espadas-1', 'bastos-7'],
-  ['oros-10', 'copas-11', 'espadas-7', 'bastos-6'],
-  ['oros-1', 'copas-1', 'bastos-5', 'espadas-4'],
-  ['oros-5', 'copas-4', 'espadas-6', 'bastos-2'],
-];
-
-async function openTable(
-  options: { spectator?: boolean; view?: Record<string, unknown>; events?: unknown[] } = {},
-) {
-  const mounted = mount('/mesa/sala-1');
-  await waitFor(() => {
-    expect(mounted.matchmaker.calls.some((call) => call.kind === 'joinById')).toBe(true);
-  });
-  act(() => {
-    const { room } = mounted;
-    room.message(
-      SERVER_MESSAGES.you,
-      options.spectator === true
-        ? { role: 'spectator', seat: null, code: null }
-        : { role: 'player', seat: 0, code: null },
-    );
-    room.state(roomState());
-    if (options.events !== undefined) {
-      room.message(SERVER_MESSAGES.events, { version: 1, events: options.events });
-    }
-    room.message(SERVER_MESSAGES.view, viewMessage({ view: options.view ?? {} }));
-  });
-  return mounted;
-}
+import { AUTHOR } from '../../testing/fixtures';
+import { desktop } from '../../testing/mount-app';
+import { HAND_OVER_EVENTS, HAND_OVER_VIEW, openTable } from '../../testing/open-table';
 
 function lastSent(room: FakeRoom) {
   return room.sent.at(-1);
@@ -162,23 +132,19 @@ describe('panel de escritorio', () => {
 });
 
 describe('fin de mano', () => {
-  const handOver = {
-    phase: { kind: 'handOver', gameWinner: null },
-    pendingSeats: [],
-    revealedHands: HANDS,
-    lances: [{ lance: 'grande', outcome: { kind: 'paso' } }],
-  };
-  const events = [
-    { type: 'handStarted', handNumber: 1, gameNumber: 1, mano: 1 },
-    { type: 'pointsScored', team: 0, points: 1, lance: 'grande', reason: 'recuento' },
-    { type: 'handEnded' },
-  ];
+  // Un paso de recuento: la pausa es la de D29 (o un segundo menos si el reloj ya ha corrido).
+  const pause = handPauseMs(1) / 1000;
+  const nextHand = new RegExp(
+    `^Siguiente mano en [${String(pause - 1)}${String(pause)}] segundos$`,
+  );
 
-  it('en escritorio avisa en el tapete y pone el recuento en el panel', async () => {
-    desktop();
-    await openTable({ view: handOver, events });
+  it('con movimiento reducido avisa en el tapete y pone el recuento en el panel', async () => {
+    // Sin animar el recuento se ve todo a la vez: el fin de mano de siempre (D28).
+    desktop({ reducedMotion: true });
+    await openTable({ view: HAND_OVER_VIEW, events: HAND_OVER_EVENTS });
+    expect(screen.queryByRole('region', { name: es.recountStep.region })).toBeNull();
     expect(screen.getByText(es.table.handOver)).toBeTruthy();
-    expect(screen.getByRole('timer', { name: /^Siguiente mano en [78] segundos$/ })).toBeTruthy();
+    expect(screen.getByRole('timer', { name: nextHand })).toBeTruthy();
     expect(screen.getByRole('heading', { name: es.panel.recount })).toBeTruthy();
     expect(screen.getByText(es.recount.points(1, es.score.us))).toBeTruthy();
     // Las cartas de todos se ven junto a su placa, con su jugada.
@@ -186,7 +152,7 @@ describe('fin de mano', () => {
   });
 
   it('en móvil saca la hoja con las cartas de los cuatro desde la mano', async () => {
-    await openTable({ view: handOver, events });
+    await openTable({ view: HAND_OVER_VIEW, events: HAND_OVER_EVENTS });
     const sheet = screen.getByRole('region', { name: es.table.handOver });
     const names = within(sheet)
       .getAllByRole('listitem')

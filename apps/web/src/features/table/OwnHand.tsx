@@ -3,7 +3,7 @@
 import type { Card as CardId } from '@31mus/engine';
 
 import { es } from '../../i18n/es';
-import { Card, cardName, type CardSize } from '../../ui/Card';
+import { Card, cardName, type CardMark, type CardSize } from '../../ui/Card';
 import styles from './OwnHand.module.css';
 
 export interface OwnHandProps {
@@ -13,6 +13,8 @@ export interface OwnHandProps {
   readonly selected: ReadonlySet<CardId>;
   readonly onToggle: (card: CardId) => void;
   readonly disabled?: boolean;
+  /** Marca de cada carta en el recuento paso a paso (D28). */
+  readonly markOf?: (card: CardId) => CardMark | undefined;
 }
 
 export function OwnHand({
@@ -22,6 +24,7 @@ export function OwnHand({
   selected,
   onToggle,
   disabled = false,
+  markOf = () => undefined,
 }: OwnHandProps) {
   return (
     <div role="group" aria-label={es.table.yourHand} className={styles.hand}>
@@ -42,7 +45,7 @@ export function OwnHand({
             <Card card={card} size={size} selected={selected.has(card)} />
           </button>
         ) : (
-          <Card key={card} card={card} size={size} />
+          <Card key={card} card={card} size={size} mark={markOf(card)} />
         ),
       )}
     </div>

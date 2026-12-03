@@ -1,4 +1,5 @@
 export * from './constants.js';
+export * from './hand-pause.js';
 export {
   LOG_LEVELS,
   NODE_ENVS,

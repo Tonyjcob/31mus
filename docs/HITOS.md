@@ -265,7 +265,7 @@ Diseño en `docs/adr/ADR-0006-cliente-web.md` (aceptado el 30/11/2026).
 - Los estados hover no están en Penpot: se dedujeron de los tokens.
 - Sin e2e todavía: Playwright llega en H5. La identidad sigue siendo la de desarrollo (H6).
 
-### ⬜ H4.1 · Entender la mano (recuento paso a paso)
+### ✅ H4.1 · Entender la mano (recuento paso a paso)
 **Requisito previo:** H4 fusionado y el fin de mano por pasos aprobado en Penpot (escritorio y móvil).
 
 Recuento paso a paso al final de cada mano (D28) con la pausa según los pasos (D29):
@@ -280,6 +280,72 @@ Recuento paso a paso al final de cada mano (D28) con la pausa según los pasos (
 - Al acabar cualquier mano se ve, lance a lance, quién gana, con qué cartas y cuánto suma, en
   escritorio y en móvil, también cuando el juego se cierra a mitad del recuento y con un órdago querido.
 - Lo que cuenta la web coincide con los eventos del servidor (test de integración).
+
+**Notas de cierre (2/12/2026, pendiente de la revisión de Antonio)**
+- DoD verificada:
+  - En el navegador, a 1440 y 390 px:
+    - Manos normales: un paso cada 2 s, con el marcador sumando, y al final el «Fin de la mano» de H4.
+    - Juego cerrado a mitad del recuento: «¡Juego para Ellos!», lo que queda «no se cuenta» y
+      «0 – 1 en juegos · Juego 2 en 5 s».
+    - Órdago querido: «Órdago a la chica · querido», +40.
+    - Fin de partida: sale tras el recuento, y «Otra partida» funciona.
+    - Móvil: la hoja lleva la frase del paso, la línea de cierre del juego y «Ver todo».
+  - `pnpm --filter @31mus/web test:integration`: en una partida `solo` contra el servidor real, cada
+    mano se compara con los eventos del servidor:
+    - un paso por `lanceCounted`, en su orden;
+    - los tantos de cada paso;
+    - el marcador y los juegos de antes del recuento.
+    Una partida típica da 7 manos y 20 pasos.
+  - El test de fuga de `game` sigue en verde con el evento nuevo.
+- Tests:
+  - motor: 189, cobertura del 100 % de sentencias;
+  - `game`: 97;
+  - `web`: 206, cobertura del 96,2 %, más 2 de integración.
+- Arquitectura en `docs/ARQUITECTURA.md` §7, §9 y §10:
+  - evento `lanceCounted`;
+  - `handPauseMs` en `shared`;
+  - `features/recount/` con `RecountProvider`.
+- Auditoría WCAG 2.2 AA:
+  - Cumple:
+    - contraste de texto ≥ 4,91:1;
+    - el paso de ahora no se marca solo con color, también con brillo y texto;
+    - «Ver todo» mide 28 px de alto;
+    - 2.2.2 (pausar el movimiento): «Ver todo» detiene el avance.
+  - Arreglado:
+    - el foco se perdía al acabar el recuento o al pulsar «Ver todo»; ahora va al centro del tapete o
+      al título del recuento;
+    - cada paso se anuncia por `aria-live` al ritmo de la pantalla, no todos de golpe;
+    - las cartas apagadas pasan del 35 % al 50 % de opacidad: sus índices suben de 2,95–3,10:1 a
+      4,52–4,91:1 (AA). Es un estado del componente Carta: lo aprobó Antonio el 3/12/2026.
+- Crítica de diseño: la fila del paso de ahora se salía de la hoja en móvil; arreglado.
+- `/code-review` de la rama: sin errores de lógica ni fugas de información. Arreglado:
+  - dos archivos de test pasaban de 300 líneas y se han partido;
+  - la región urgente anunciaba el fin de partida antes que los pasos; ahora lo dice el diálogo al
+    abrirse, cuando acaba el recuento;
+  - quitada una clase CSS que no existía.
+- Diferencias con Penpot y con el plan:
+  - La tarjeta del paso usa los tokens más cercanos (`display-m` 22 y `ui-caption` 12). Los 26/700 y
+    13/500 de Penpot no son tokens.
+  - Algunas frases son más cortas que en el diseño.
+  - El juego ganado lo anuncia el paso que lo cierra, y el fin de partida, su diálogo.
+  - El diálogo de fin de partida espera a que acabe el recuento.
+  - El marcador «antes → después» no parte de línea.
+  - En los tests, `desktop()` ya no activa `prefers-reduced-motion` por defecto. El test de H4 del
+    fin de mano lo pide ahora de forma explícita (cambio a propósito).
+
+**Deuda técnica detectada**
+- Las variantes móviles de los casos límite (juego cerrado a mitad del recuento, órdago) no están
+  dibujadas en Penpot. Se han implementado con lo que se aprobó: la línea de cierre bajo la frase.
+- Puntos de la crítica de diseño:
+  - Las fichas «pendiente» y «no se cuenta» se parecen.
+  - 2 s por paso puede quedarse corto con las frases largas: conviene probarlo con usuarios. Lo fija
+    D29.
+  - En los empates que se pierden por posición, la frase dice «No llega».
+  - Para la misma jugada, la fila del panel dice «34 de Invitado 8856» y la frase dice «Tus 34».
+  - Tras recargar a mitad de mano, las filas no traen tantos (como en H4).
+- Test intermitente anterior a H4.1: `App.test.tsx` («crea la mesa, la pinta…») falla en torno a 1
+  de cada 15–20 pasadas completas, también en `main` (1 de 20). Cuando falla, la página de la mesa
+  queda vacía. Sin diagnosticar.
 
 **Anotado para después (propuesta B, 1/12/2026):** cuenta de la mano siempre visible en el tapete
 (estado y tantos de cada lance), qué te juegas al responder un envite («No quiero: Ellos +2 ahora ·

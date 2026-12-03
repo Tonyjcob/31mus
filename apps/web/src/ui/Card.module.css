@@ -5,7 +5,9 @@
   background: var(--card-face);
   color: var(--card-ink);
   box-shadow: var(--elevation-card);
-  transition: transform 120ms ease-out;
+  transition:
+    transform 120ms ease-out,
+    opacity 120ms ease-out;
 }
 
 .S {
@@ -89,4 +91,22 @@
   box-shadow:
     0 0 0 3px var(--action-primary),
     var(--elevation-card);
+}
+
+/* Recuento paso a paso (D28): las cartas que deciden, con un borde de 3 px del color de la pareja
+   que cobra; las demás, al 50 %, que deja sus índices a ≥ 4,5:1 (AA; Antonio, 3/12/2026). */
+.nosotros {
+  box-shadow:
+    0 0 0 3px var(--team-nosotros),
+    var(--elevation-card);
+}
+
+.ellos {
+  box-shadow:
+    0 0 0 3px var(--team-ellos),
+    var(--elevation-card);
+}
+
+.dim {
+  opacity: 0.5;
 }

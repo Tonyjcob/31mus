@@ -6,6 +6,7 @@ import { join } from 'node:path';
 
 import { NEUTRAL_PERSONA } from '@31mus/bots';
 import { createSeededRng } from '@31mus/engine';
+import { DEFAULT_HAND_PAUSE, handPauseMs, recountSteps } from '@31mus/shared';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { silentLogger, type Logger } from '../infra/logger.js';
@@ -37,7 +38,12 @@ function play(store: MatchLogStore, logger: Logger = silentLogger) {
     scheduler: clock,
     rng: createSeededRng(11),
     logger: silentLogger,
-    timing: { turnMs: 30_000, botDelayMinMs: 1_000, botDelayMaxMs: 3_000, handPauseMs: 8_000 },
+    timing: {
+      turnMs: 30_000,
+      botDelayMinMs: 1_000,
+      botDelayMaxMs: 3_000,
+      handPause: DEFAULT_HAND_PAUSE,
+    },
     control: () => ({ kind: 'bot', persona: NEUTRAL_PERSONA }),
     publish: () => undefined,
     record: (step) => {
@@ -69,9 +75,10 @@ describe('MatchRecorder', () => {
       );
       expect(hand.endedAt).toBeGreaterThanOrEqual(hand.startedAt);
     }
-    // La segunda mano empieza tras la pausa de 8 s (D19).
+    // La segunda mano empieza tras la pausa, que depende de los pasos del recuento (D29).
     const [first, second] = hands;
-    expect((second?.startedAt ?? 0) - (first?.endedAt ?? 0)).toBe(8_000);
+    const steps = recountSteps(first?.steps.flatMap((step) => step.events) ?? []);
+    expect((second?.startedAt ?? 0) - (first?.endedAt ?? 0)).toBe(handPauseMs(steps));
     expect(match?.result).toMatchObject({ end: 'won', hands: hands.length });
     expect(match?.result?.winner).not.toBeNull();
     expect(Math.max(...(match?.result?.gamesWon ?? []))).toBe(2);

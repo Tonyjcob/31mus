@@ -12,6 +12,7 @@ import { HandScore } from '../../../ui/Scoreboard';
 import { handLine } from '../../panel/jugadas';
 import { listName, Recount } from '../../panel/MatchSections';
 import { handTally } from '../../panel/recount-model';
+import { useRecount } from '../../recount/RecountContext';
 import { sideOf } from '../seating';
 import type { TableView } from '../use-table-view';
 import { NextHandChip, useNextHandSeconds } from './HandOverBanner';
@@ -19,6 +20,7 @@ import styles from './Moments.module.css';
 
 function HandsList({ table }: { readonly table: TableView }) {
   const { view, anchor } = table;
+  const { markOf } = useRecount();
   const hands = view.revealedHands;
   if (hands === null) return null;
   const punto = !anyJuego(hands);
@@ -39,7 +41,7 @@ function HandsList({ table }: { readonly table: TableView }) {
           </span>
           <span className={styles.handCards}>
             {hands[seat].map((card) => (
-              <Card key={card} card={card} size="S" />
+              <Card key={card} card={card} size="S" mark={markOf(seat, card)} />
             ))}
           </span>
         </li>
@@ -52,8 +54,9 @@ export function HandOverSheet({ table }: { readonly table: TableView }) {
   const titleId = useId();
   const [open, setOpen] = useState(true);
   const seconds = useNextHandSeconds(table);
+  const { stage } = useRecount();
   if (!open) return null;
-  const tally = handTally(table.view, table.timeline, table.anchor);
+  const tally = handTally(table.view, table.timeline, table.anchor, stage);
   return (
     <section aria-labelledby={titleId} className={styles.handSheet}>
       <button
@@ -74,7 +77,7 @@ export function HandOverSheet({ table }: { readonly table: TableView }) {
       </header>
       <h3 className={styles.subtitle}>{es.panel.cards}</h3>
       <HandsList table={table} />
-      <Recount {...table} withTally={false} />
+      <Recount {...table} withTally={false} withStep />
       {tally !== null && <HandScore before={tally.before} after={tally.after} />}
     </section>
   );

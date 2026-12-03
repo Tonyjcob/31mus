@@ -1,7 +1,7 @@
 // La mesa (Penpot: `Mesa — Escritorio (1440)` y `Mesa — Móvil (390)`). Lee el store y prepara lo
 // que se pinta: placas, cantos, lance, frase de situación y acciones. Desde 1024 px va el diseño de
 // escritorio con el panel a la derecha; por debajo, el móvil con su hoja inferior.
-import { anyJuego, type Action, type PlayerView } from '@31mus/engine';
+import { anyJuego, type Action, type Card as CardId, type PlayerView } from '@31mus/engine';
 
 import { useGameSession } from '../../app/session-context';
 import { DESKTOP_QUERY, useMediaQuery } from '../../app/media';
@@ -10,6 +10,7 @@ import { remainingSeconds } from '../../net/clock';
 import { useTable } from '../../store/table-store';
 import { handLine } from '../panel/jugadas';
 import { FloatingReaction, usePruneReactions } from '../reactions/Reactions';
+import { useRecount } from '../recount/RecountContext';
 import { actionsModel } from './actions-model';
 import { MatchOverDialog } from './moments/MatchOverDialog';
 import { PlayerArea } from './PlayerArea';
@@ -37,6 +38,7 @@ export function TableScreen() {
   const connection = useTable((s) => s.connection);
   const clockOffset = useTable((s) => s.clockOffset);
   const now = useNow(deadline !== null);
+  const recount = useRecount();
   usePruneReactions();
 
   if (table === null || legal === null) {
@@ -109,6 +111,7 @@ export function TableScreen() {
         onCortoEnvido={(amount) => {
           session.cortoAndEnvido(amount, version);
         }}
+        {...(yourSeat === null ? {} : { markOf: (card: CardId) => recount.markOf(yourSeat, card) })}
       />
     );
 
@@ -132,7 +135,8 @@ export function TableScreen() {
         {es.table.title}: {es.table.modes[room?.mode ?? 'solo']}
       </h1>
       {desktop ? <DesktopTable {...parts} /> : <MobileTable {...parts} />}
-      {view.matchWinner !== null && (
+      {/* La tarjeta de fin de partida espera a que acabe el recuento paso a paso (D28). */}
+      {view.matchWinner !== null && recount.step === null && (
         <MatchOverDialog key={view.gameNumber} table={table} winner={view.matchWinner} />
       )}
     </main>

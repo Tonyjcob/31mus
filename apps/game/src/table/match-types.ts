@@ -1,7 +1,7 @@
 // Tipos del controlador de partida y la memoria de `actionId` para la idempotencia (ADR-0004 §5).
 import type { BotPersona } from '@31mus/bots';
 import type { Action, GameEvent, MatchState, Rng, Seat, Team } from '@31mus/engine';
-import type { ActionResultMessage } from '@31mus/shared';
+import type { ActionResultMessage, HandPause } from '@31mus/shared';
 
 import type { Logger } from '../infra/logger.js';
 import type { Scheduler } from '../infra/scheduler.js';
@@ -19,7 +19,8 @@ export interface MatchTiming {
   readonly turnMs: number;
   readonly botDelayMinMs: number;
   readonly botDelayMaxMs: number;
-  readonly handPauseMs: number;
+  /** Pausa entre manos: base, tanto por paso del recuento y tope (D29). */
+  readonly handPause: HandPause;
 }
 
 export interface StepRecord {

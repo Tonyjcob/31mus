@@ -9,6 +9,7 @@ import { PLAY_PATH } from '../../app/paths';
 import { useTableSounds } from '../../audio/use-table-sounds';
 import { useGameSession } from '../../app/session-context';
 import { useTable } from '../../store/table-store';
+import { RecountProvider } from '../recount/RecountContext';
 import { TableScreen } from './TableScreen';
 
 export function TablePage() {
@@ -33,9 +34,9 @@ export function TablePage() {
   }, [connection, navigate, session]);
 
   return (
-    <>
+    <RecountProvider>
       <TableScreen />
       <Announcer />
-    </>
+    </RecountProvider>
   );
 }

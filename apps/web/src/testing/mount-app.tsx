@@ -13,10 +13,13 @@ import { useTable } from '../store/table-store';
 import { FakeRoom, fakeMatchmaker } from './fake-room';
 import { PERSONAS } from './fixtures';
 
-/** `matchMedia` que cumple todas las consultas: escritorio ancho. */
-export function desktop() {
+/**
+ * `matchMedia` de escritorio ancho: cumple todas las consultas de anchura. `prefers-reduced-motion`
+ * solo si se pide.
+ */
+export function desktop({ reducedMotion = false }: { readonly reducedMotion?: boolean } = {}) {
   vi.stubGlobal('matchMedia', (query: string) => ({
-    matches: true,
+    matches: reducedMotion || !query.includes('prefers-reduced-motion'),
     media: query,
     addEventListener: () => undefined,
     removeEventListener: () => undefined,

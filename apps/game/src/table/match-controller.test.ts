@@ -8,7 +8,13 @@ import {
   type Action,
   type Seat,
 } from '@31mus/engine';
-import { ACTION_ID_MEMORY } from '@31mus/shared';
+import {
+  ACTION_ID_MEMORY,
+  DEFAULT_HAND_PAUSE,
+  HAND_PAUSE_MAX_MS,
+  handPauseMs,
+  recountSteps,
+} from '@31mus/shared';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { Logger } from '../infra/logger.js';
@@ -26,7 +32,7 @@ const TIMING: MatchTiming = {
   turnMs: 30_000,
   botDelayMinMs: 1_000,
   botDelayMaxMs: 3_000,
-  handPauseMs: 8_000,
+  handPause: DEFAULT_HAND_PAUSE,
 };
 const BOT: SeatControl = { kind: 'bot', persona: NEUTRAL_PERSONA };
 const HUMAN: SeatControl = { kind: 'human' };
@@ -169,22 +175,27 @@ describe('bots', () => {
     }
   });
 
-  it('cuatro bots juegan una partida completa: pausa de 8 s entre manos y fin', () => {
+  it('cuatro bots juegan una partida completa: pausa según el recuento entre manos y fin', () => {
     const h = harness([], 11);
     h.controller.start();
     for (let guard = 0; h.controller.status === 'playing' && guard < 100_000; guard++) {
       h.clock.advance(TIMING.botDelayMaxMs);
     }
-    // Cada mano nueva se reparte exactamente 8 s después del fin de la anterior (D19).
+    // Cada mano nueva se reparte 3 s más 2 s por paso del recuento tras el fin de la anterior (D29).
     const dealt = h.records.flatMap((record, i) =>
       i > 0 && record.events[0]?.type === 'handStarted' ? [i] : [],
     );
     expect(dealt.length).toBeGreaterThan(1);
+    const pauses = new Set<number>();
     for (const i of dealt) {
       const previous = h.records[i - 1];
       expect(previous?.state.hand.phase.kind).toBe('handOver');
-      expect(h.records[i]?.at).toBe((previous?.at ?? 0) + TIMING.handPauseMs);
+      const pause = handPauseMs(recountSteps(previous?.events ?? []));
+      expect(h.records[i]?.at).toBe((previous?.at ?? 0) + pause);
+      pauses.add(pause);
     }
+    // Hay manos con recuentos distintos: la pausa no es fija.
+    expect(pauses.size).toBeGreaterThan(1);
     expect(h.controller.status).toBe('finished');
     expect(h.onFinished).toHaveBeenCalledWith(h.last().state.matchWinner);
     expect(h.last().running).toBe(false);
@@ -233,10 +244,10 @@ describe('pausa (D20)', () => {
     while (h.last().state.hand.phase.kind !== 'handOver') h.clock.advance(TIMING.botDelayMaxMs);
     const hand = h.last().state.hand.number;
     h.controller.pause();
-    h.clock.advance(TIMING.handPauseMs * 10);
+    h.clock.advance(HAND_PAUSE_MAX_MS * 10);
     expect(h.last().state.hand.number).toBe(hand);
     h.controller.resume();
-    h.clock.advance(TIMING.handPauseMs);
+    h.clock.advance(HAND_PAUSE_MAX_MS);
     expect(h.last().state.hand.number).toBe(hand + 1);
     h.controller.dispose();
     expect(h.clock.pending()).toBe(0);

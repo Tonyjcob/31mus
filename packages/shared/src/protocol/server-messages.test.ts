@@ -144,6 +144,12 @@ describe('mensajes del servidor', () => {
       { type: 'musSpoken', seat: 0, choice: 'corto' },
       { type: 'betSpoken', seat: 1, action: { type: 'envido', amount: 2 } },
       { type: 'lanceClosed', lance: 'chica', outcome: { kind: 'querido', amount: 2 } },
+      {
+        type: 'lanceCounted',
+        lance: 'pares',
+        team: 0,
+        cards: [['copas-12', 'oros-3'], [], ['oros-1', 'copas-2'], []],
+      },
       { type: 'pointsScored', team: 0, points: 5, lance: 'pares', reason: 'recuento' },
       { type: 'handEnded' },
     ];

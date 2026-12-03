@@ -3,7 +3,11 @@ import { describe, expect, it } from 'vitest';
 import type { GameEvent } from '../events.js';
 import { act, allPass, play, stateWith } from '../testing/builders.js';
 import type { Move, StateOptions } from '../testing/builders.js';
+import { cards } from '../testing/notation.js';
 import { BASE, NADA, PUNTO } from '../testing/scenarios.js';
+
+const steps = (events: readonly GameEvent[]) =>
+  events.flatMap((e) => (e.type === 'lanceCounted' ? [[e.lance, e.team, e.cards]] : []));
 
 const scored = (events: readonly GameEvent[]) =>
   events.flatMap((e) => (e.type === 'pointsScored' ? [[e.lance, e.team, e.points, e.reason]] : []));
@@ -31,7 +35,55 @@ describe('recuento (§6)', () => {
     ]);
     expect(state.scores).toEqual([6, 1]);
     expect(state.hand.phase).toEqual({ kind: 'handOver', gameWinner: null });
-    expect(events.at(-2)).toEqual({ type: 'handRevealed', hands: state.hand.hands });
+    // Primero se enseñan las manos y luego va un paso por lance, cada uno con sus tantos (D28).
+    const tail = events.slice(events.findIndex((e) => e.type === 'handRevealed'));
+    expect(tail.map((e) => e.type)).toEqual([
+      'handRevealed',
+      'lanceCounted',
+      'pointsScored',
+      'lanceCounted',
+      'pointsScored',
+      'lanceCounted',
+      'pointsScored',
+      'lanceCounted',
+      'pointsScored',
+      'handEnded',
+    ]);
+    expect(tail[0]).toEqual({ type: 'handRevealed', hands: state.hand.hands });
+  });
+
+  it('cada paso dice quién se lleva el lance y con qué cartas (D28)', () => {
+    const { state, events } = hand(BASE, [
+      ...allPass(0),
+      ...allPass(0),
+      [0, act.paso],
+      [1, act.paso],
+      [3, act.paso],
+      [0, act.paso],
+      [1, act.paso],
+    ]);
+    const [j0, , , j3] = state.hand.hands;
+    expect(steps(events)).toEqual([
+      // Grande y chica: la mano entera del ganador.
+      ['grande', 0, [j0, [], [], []]],
+      ['chica', 1, [[], [], [], j3]],
+      // Pares: las medias de reyes de J0; su compañero no tiene pares.
+      ['pares', 0, [cards('Ro Rc Re'), [], [], []]],
+      // Juego: la mano de quien tiene juego en la pareja que cobra.
+      ['juego', 0, [j0, [], [], []]],
+    ]);
+  });
+
+  it('en pares y juego cuentan las jugadas de los dos de la pareja', () => {
+    const { events } = hand(
+      { hands: ['Ro Rc 7o 4o', 'Co So 6o 5c', 'So Sc Ce 1b', '1c 4e 5b 6b'], mano: 0 },
+      [...allPass(0), ...allPass(0), [0, act.paso], [1, act.paso], [2, act.paso]],
+    );
+    expect(steps(events).find(([lance]) => lance === 'pares')).toEqual([
+      'pares',
+      0,
+      [cards('Ro Rc'), [], cards('So Sc'), []],
+    ]);
   });
 
   it('lo querido se suma a las jugadas del ganador', () => {
@@ -143,10 +195,18 @@ describe('cierre del juego a 40 (§6)', () => {
     expect(state.hand.phase).toEqual({ kind: 'handOver', gameWinner: 1 });
     expect(scored(events)).toHaveLength(2);
     expect(events).toContainEqual({ type: 'gameWon', team: 1, gameNumber: 1 });
+    // El recuento para en el paso que cierra el juego (D28).
+    expect(steps(events).map(([lance]) => lance)).toEqual(['grande', 'chica']);
+    expect(events.map((e) => e.type).slice(-4)).toEqual([
+      'lanceCounted',
+      'pointsScored',
+      'gameWon',
+      'handEnded',
+    ]);
   });
 
   it('una negada que llega a 40 cierra el juego en mitad de la mano', () => {
-    const { state } = hand({ ...BASE, scores: [39, 0] }, [
+    const { state, events } = hand({ ...BASE, scores: [39, 0] }, [
       [0, act.envido(2)],
       [1, act.noQuiero],
       [3, act.noQuiero],
@@ -154,6 +214,9 @@ describe('cierre del juego a 40 (§6)', () => {
     expect(state.scores).toEqual([40, 0]);
     expect(state.hand.phase).toEqual({ kind: 'handOver', gameWinner: 0 });
     expect(state.hand.lances).toEqual([]);
+    // Sin recuento: se enseñan las manos al final y no hay pasos.
+    expect(steps(events)).toEqual([]);
+    expect(events.map((e) => e.type).slice(-2)).toEqual(['handRevealed', 'handEnded']);
   });
 
   it('los tantos no pasan de 40, tampoco en el evento', () => {

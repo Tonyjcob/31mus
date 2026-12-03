@@ -81,9 +81,13 @@ function checkInformation({ before, after, events }: Transition): void {
     );
     const viewAllowed = revealed ? new Set(FULL_DECK) : own;
     expectOnly(JSON.stringify(getView(after, viewer)), viewAllowed, `vista de ${String(viewer)}`);
+    // Desde que se enseñan las manos (D16), los eventos siguientes pueden llevar cartas ajenas
+    // (el recuento paso a paso, D28); antes, nunca.
+    let shown = false;
     for (const event of events) {
+      shown ||= event.type === 'handRevealed';
       const filtered = getEventView(event, viewer);
-      const allowed = event.type === 'handRevealed' ? new Set(FULL_DECK) : own;
+      const allowed = shown ? new Set(FULL_DECK) : own;
       expectOnly(JSON.stringify(filtered), allowed, `evento ${event.type} para ${String(viewer)}`);
     }
   }

@@ -1,5 +1,5 @@
 import type { PlayerView } from '@31mus/engine';
-import { HAND_PAUSE_MS } from '@31mus/shared';
+import { handPauseMs } from '@31mus/shared';
 import { describe, expect, it } from 'vitest';
 
 import { es } from '../../i18n/es';
@@ -233,14 +233,30 @@ describe('recuento', () => {
 
   it('explica cada lance y los tantos de cada pareja', () => {
     expect(recountRows(over, room, items, 0)).toEqual([
-      { lance: 'grande', detail: 'Envite de 2 querido', points: [{ side: 'ellos', points: 2 }] },
-      { lance: 'chica', detail: es.recount.rechazado, points: [{ side: 'nosotros', points: 1 }] },
+      {
+        lance: 'grande',
+        detail: 'Envite de 2 querido',
+        points: [{ side: 'ellos', points: 2 }],
+        state: 'done',
+      },
+      {
+        lance: 'chica',
+        detail: es.recount.rechazado,
+        points: [{ side: 'nosotros', points: 1 }],
+        state: 'done',
+      },
       {
         lance: 'pares',
         detail: 'Pareja de reyes y pareja de ases',
         points: [{ side: 'nosotros', points: 2 }],
+        state: 'done',
       },
-      { lance: 'juego', detail: '33 de El Pollo', points: [{ side: 'ellos', points: 2 }] },
+      {
+        lance: 'juego',
+        detail: '33 de El Pollo',
+        points: [{ side: 'ellos', points: 2 }],
+        state: 'done',
+      },
     ]);
   });
 
@@ -272,10 +288,19 @@ describe('siguiente mano', () => {
   const items = timeline(HAND, { type: 'handEnded' });
   const ended = 1000;
 
-  it('cuenta los segundos de la pausa (D19)', () => {
-    expect(nextHandSeconds(over, items, ended)).toBe(HAND_PAUSE_MS / 1000);
-    expect(nextHandSeconds(over, items, ended + 4500)).toBe(4);
+  it('cuenta los segundos de la pausa, que crece con los pasos del recuento (D29)', () => {
+    expect(nextHandSeconds(over, items, ended)).toBe(handPauseMs(0) / 1000);
+    expect(nextHandSeconds(over, items, ended + 1500)).toBe(2);
     expect(nextHandSeconds(over, items, ended + 60_000)).toBe(0);
+    const step = {
+      type: 'lanceCounted',
+      lance: 'grande',
+      team: 0,
+      cards: [[], [], [], []],
+    } as const;
+    const counted = timeline(HAND, step, { ...step, lance: 'chica' }, { type: 'handEnded' });
+    // El fin de mano va en el cuarto evento (at = 3000).
+    expect(nextHandSeconds(over, counted, 3000)).toBe(handPauseMs(2) / 1000);
   });
 
   it('no cuenta si no toca o no se sabe', () => {
