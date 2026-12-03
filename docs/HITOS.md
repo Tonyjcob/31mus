@@ -314,7 +314,9 @@ Recuento paso a paso al final de cada mano (D28) con la pausa según los pasos (
   - Arreglado:
     - el foco se perdía al acabar el recuento o al pulsar «Ver todo»; ahora va al centro del tapete o
       al título del recuento;
-    - cada paso se anuncia por `aria-live` al ritmo de la pantalla, no todos de golpe.
+    - cada paso se anuncia por `aria-live` al ritmo de la pantalla, no todos de golpe;
+    - las cartas apagadas pasan del 35 % al 50 % de opacidad: sus índices suben de 2,95–3,10:1 a
+      4,52–4,91:1 (AA). Es un estado del componente Carta: lo aprobó Antonio el 3/12/2026.
 - Crítica de diseño: la fila del paso de ahora se salía de la hoja en móvil; arreglado.
 - `/code-review` de la rama: sin errores de lógica ni fugas de información. Arreglado:
   - dos archivos de test pasaban de 300 líneas y se han partido;
@@ -332,8 +334,6 @@ Recuento paso a paso al final de cada mano (D28) con la pausa según los pasos (
     fin de mano lo pide ahora de forma explícita (cambio a propósito).
 
 **Deuda técnica detectada**
-- Pendiente del OK de Antonio: las cartas apagadas, al 35 % de opacidad, dejan sus índices a
-  2,95–3,10:1. Al 50 % quedarían a 4,52–4,91:1. Supone cambiar un estado del componente Carta.
 - Las variantes móviles de los casos límite (juego cerrado a mitad del recuento, órdago) no están
   dibujadas en Penpot. Se han implementado con lo que se aprobó: la línea de cierre bajo la frase.
 - Puntos de la crítica de diseño:
