@@ -20,6 +20,8 @@ export interface PanelTabsProps {
   readonly layout: 'desktop' | 'mobile';
   /** Barra de la hoja cerrada: botones que abren la hoja en esa pestaña, sin semántica de pestañas. */
   readonly openers?: boolean;
+  /** Nombre de la primera pestaña: «Partida» en la mesa, «Sala» en la sala de espera. */
+  readonly matchLabel?: string;
   readonly onSelect: (tab: PanelTab) => void;
 }
 
@@ -32,6 +34,7 @@ export function PanelTabs({
   spectators,
   layout,
   openers = false,
+  matchLabel = es.panel.match,
   onSelect,
 }: PanelTabsProps) {
   const refs = useRef(new Map<PanelTab, HTMLButtonElement>());
@@ -58,7 +61,7 @@ export function PanelTabs({
   };
 
   const labels: Record<PanelTab, { text: string; count: number; name: string }> = {
-    match: { text: es.panel.match, count: 0, name: es.panel.match },
+    match: { text: matchLabel, count: 0, name: matchLabel },
     chat: { text: es.panel.chat, count: unread, name: es.panel.chatTab(unread) },
     spectators: {
       text: es.panel.spectators,

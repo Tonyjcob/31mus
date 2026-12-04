@@ -1,0 +1,92 @@
+/* `Estado`, `Código de la sala` y `Datos` de la sala de espera en Penpot. */
+.status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-8);
+  text-align: center;
+}
+
+.missing {
+  font: var(--type-display-l);
+  letter-spacing: var(--type-display-l-tracking);
+}
+
+.explain {
+  font: var(--type-ui-body);
+}
+
+.compact .missing {
+  font: var(--type-display-m);
+}
+
+.compact .explain {
+  font: var(--type-ui-caption);
+}
+
+.problem {
+  padding: var(--space-4) var(--space-12);
+  border-radius: var(--radius-sm);
+  background: var(--bg-panel);
+  color: var(--text-primary);
+  font: var(--type-ui-caption);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-16);
+  border-radius: var(--radius-md);
+  background: var(--bg-raised);
+}
+
+.cardMobile {
+  border-radius: var(--radius-lg);
+}
+
+.cardTitle {
+  color: var(--text-secondary);
+  font: var(--type-ui-label);
+}
+
+.codeRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+}
+
+.code {
+  font: var(--type-ui-score);
+  letter-spacing: 0.12em;
+  user-select: all;
+}
+
+.note {
+  color: var(--text-tertiary);
+  font: var(--type-ui-caption);
+}
+
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.fact {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-12);
+  font: var(--type-ui-body);
+}
+
+.fact dt {
+  color: var(--text-secondary);
+}
+
+.fact dd {
+  margin: 0;
+  font: var(--type-ui-body-strong);
+  text-align: right;
+}
