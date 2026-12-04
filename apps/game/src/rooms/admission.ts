@@ -3,6 +3,7 @@
 // asiento propio durante toda la partida (D7).
 import type { Rng } from '@31mus/engine';
 import {
+  HUMANS_REQUIRED,
   MAX_SPECTATORS,
   PRIVATE_CODE_MAX_FAILS,
   type ClientRole,
@@ -12,7 +13,7 @@ import {
 import { RateLimiter } from '../infra/rate-limiter.js';
 import type { Scheduler } from '../infra/scheduler.js';
 import { codeMatches, generatePrivateCode } from '../private-code.js';
-import { HUMANS_REQUIRED, type Lobby } from '../table/lobby.js';
+import type { Lobby } from '../table/lobby.js';
 import type { CodeDirectory, CodedRoom } from './code-directory.js';
 import type { Participants } from './participants.js';
 

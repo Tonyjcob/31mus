@@ -4,6 +4,7 @@
 import type { Seat } from '@31mus/engine';
 import {
   CLIENT_MESSAGES,
+  HUMANS_REQUIRED,
   MAX_CLIENT_MESSAGES_PER_SECOND,
   MAX_SPECTATORS,
   SERVER_MESSAGES,
@@ -19,7 +20,6 @@ import { Room, ServerError, type AuthContext, type RoomException } from '@colyse
 import { RoomChat, type ChatOutcome } from '../chat/room-chat.js';
 import type { Logger } from '../infra/logger.js';
 import { clockScheduler } from '../infra/scheduler.js';
-import { HUMANS_REQUIRED } from '../table/lobby.js';
 import { DEFAULT_TABLE_TIMING, type Recipient } from '../table/table-session.js';
 import { Table } from '../table/table.js';
 import { Admission } from './admission.js';

@@ -3,11 +3,19 @@
 // código: para entrar, como jugador o espectador, hay que escribirlo.
 import { z } from 'zod';
 
-import { ROOM_MODES, ROOM_STATUSES, ROOM_VISIBILITIES } from './messages.js';
+import { ROOM_MODES, ROOM_STATUSES, ROOM_VISIBILITIES, type RoomMode } from './messages.js';
 import { SEAT_KINDS } from './server-messages.js';
 import { privateCodeSchema } from './text.js';
 
 export const ROOMS_PATH = '/rooms';
+
+/** Humanos que tienen que sentarse para que empiece la partida (CLAUDE.md §7). */
+export const HUMANS_REQUIRED: Readonly<Record<RoomMode, number>> = {
+  solo: 1,
+  duo_vs_bots: 2,
+  '2v2': 4,
+  ranked: 4,
+};
 
 const count = z.number().int().min(0);
 const perTeam = z.tuple([count, count]).readonly();

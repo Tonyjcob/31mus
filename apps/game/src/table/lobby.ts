@@ -2,7 +2,7 @@
 // la sala traduce mensajes a estas operaciones y refleja el resultado en su estado público.
 import { BOT_PERSONAS, NEUTRAL_PERSONA, type BotPersona } from '@31mus/bots';
 import { SEATS, partnerOf, teamOf, type PerSeat, type Rng, type Seat } from '@31mus/engine';
-import type { BotChoice, RoomErrorCode, RoomMode } from '@31mus/shared';
+import { HUMANS_REQUIRED, type BotChoice, type RoomErrorCode, type RoomMode } from '@31mus/shared';
 
 export type SeatOccupant =
   | { readonly kind: 'empty' }
@@ -16,14 +16,6 @@ export type SeatOccupant =
   | { readonly kind: 'bot'; readonly persona: BotPersona };
 
 export type HumanOccupant = Extract<SeatOccupant, { kind: 'human' }>;
-
-/** Humanos que tienen que estar sentados para empezar. */
-export const HUMANS_REQUIRED: Readonly<Record<RoomMode, number>> = {
-  solo: 1,
-  duo_vs_bots: 2,
-  '2v2': 4,
-  ranked: 4,
-};
 
 const EMPTY: SeatOccupant = { kind: 'empty' };
 
