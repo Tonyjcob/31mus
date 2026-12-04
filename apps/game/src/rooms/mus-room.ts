@@ -25,6 +25,7 @@ import { DEFAULT_TABLE_TIMING, type Recipient } from '../table/table-session.js'
 import { Table } from '../table/table.js';
 import { Admission } from './admission.js';
 import { Participants, type ClientAuth, type MusClient, type Participant } from './participants.js';
+import { roomMetadata } from './room-listing.js';
 import { MusRoomState, SeatState, seatFields } from './room-state.js';
 import { recipientOf, sendError, sendYou } from './room-messages.js';
 import { reject, type MusRoomDeps, type MusRoomMetadata } from './room-types.js';
@@ -271,7 +272,7 @@ export abstract class MusRoom extends Room<{
     sendYou(client, participant.role, this.seatOf(participant), this.admission.code);
   }
 
-  /** Refleja asientos, estado y espectadores en el estado público y en los metadatos. */
+  /** Refleja asientos, estado, espectadores y marcador en el estado público y en los metadatos. */
   private sync(): Promise<void> {
     const { lobby, status } = this.table;
     const spectators = this.participants.spectators();
@@ -280,14 +281,14 @@ export abstract class MusRoom extends Room<{
     lobby.occupants.forEach((occupant, seat) => {
       Object.assign(this.state.seats[seat] ?? {}, seatFields(occupant));
     });
-    return this.setMetadata({
-      mode: lobby.mode,
-      visibility: this.options.visibility,
-      hasCode: this.admission.code !== null,
-      seatsTaken: lobby.humansSeated(),
-      spectators,
-      status,
-    });
+    return this.setMetadata(
+      roomMetadata({
+        table: this.table,
+        visibility: this.options.visibility,
+        hasCode: this.admission.code !== null,
+        spectators,
+      }),
+    );
   }
 }
 

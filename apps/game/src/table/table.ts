@@ -9,6 +9,7 @@ import type {
   BotChoice,
   GameActionMessage,
   RoomMode,
+  RoomScore,
   RoomStatus,
 } from '@31mus/shared';
 
@@ -50,6 +51,11 @@ export class Table {
 
   get status(): RoomStatus {
     return this.session?.status ?? 'lobby';
+  }
+
+  /** Marcador de la partida, o `null` mientras se espera en el lobby. */
+  get score(): RoomScore | null {
+    return this.session?.score ?? null;
   }
 
   /** Asiento del jugador en una partida que no ha terminado, o `null`. */
