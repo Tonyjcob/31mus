@@ -32,6 +32,11 @@
       "cache": false,
       "outputs": []
     },
+    "test:e2e": {
+      "dependsOn": ["^build", "@31mus/bots#build"],
+      "cache": false,
+      "outputs": []
+    },
     "dev": {
       "dependsOn": ["^build"],
       "cache": false,
