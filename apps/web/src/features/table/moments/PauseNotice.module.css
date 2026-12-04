@@ -1,0 +1,82 @@
+/* Pausa (D20) y barra de quien mira. */
+/* `Aviso — partida en pausa`: 240 de ancho en escritorio, 160 en móvil; radio 12. */
+.pause {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  max-width: 240px;
+  padding: 14px var(--space-12) var(--space-12);
+  border-radius: 12px;
+  background: var(--bg-panel);
+  text-align: center;
+}
+
+.pauseIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--bg-hover);
+}
+
+.pauseIcon > span {
+  width: 4px;
+  height: 12px;
+  border-radius: 1px;
+  background: var(--text-primary);
+}
+
+.pauseText {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pauseTitle {
+  font: var(--type-ui-body-strong);
+}
+
+.pauseDetail,
+.pauseClose {
+  color: var(--text-secondary);
+  font: var(--type-ui-caption);
+}
+
+.pauseClose {
+  display: flex;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-8);
+  border-radius: var(--radius-sm);
+  background: var(--bg-hover);
+}
+
+.pauseTime {
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* `Estás mirando`: 44 de alto en `bg.raised`, icono y texto centrados. */
+.watching {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 560px;
+  min-height: 44px;
+  padding: var(--space-8) var(--space-12);
+  border-radius: var(--radius-md);
+  background: var(--bg-raised);
+  color: var(--text-secondary);
+  font: var(--type-ui-caption);
+}
+
+.watchingIcon {
+  display: flex;
+  flex: none;
+}

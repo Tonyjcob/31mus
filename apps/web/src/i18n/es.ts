@@ -177,6 +177,7 @@ export const es = {
   plate: {
     turn: 'En turno',
     botSubtitle: 'Juega un bot en su lugar',
+    disconnected: 'Desconectado',
     clock: (seconds: number) =>
       seconds === 1 ? 'Queda 1 segundo' : `Quedan ${String(seconds)} segundos`,
   },

@@ -1,5 +1,6 @@
 // Móvil: la hoja inferior de la sala de espera (Sala · Chat · Espectadores) y el menú de la
 // cabecera (Sonido y Salir de la sala). Reutilizan la hoja y las pestañas de la mesa.
+import type { PublicSpectator } from '@31mus/shared';
 import { useId, useRef, useState } from 'react';
 
 import { es } from '../../i18n/es';
@@ -15,6 +16,8 @@ import { SpectatorsTab } from '../panel/SpectatorsTab';
 import { useLeave } from '../panel/use-leave';
 import { RoomFacts } from './RoomDetails';
 import type { WaitingModel } from './waiting-model';
+
+const NO_WATCHERS: readonly PublicSpectator[] = [];
 import styles from './WaitingRoom.module.css';
 
 function LeaveRoom() {
@@ -75,6 +78,7 @@ function OpenSheet({
   const [tab, setTab] = useState(initial);
   const unread = useTable((s) => s.unread);
   const spectators = useTable((s) => s.room?.spectators ?? 0);
+  const watchers = useTable((s) => s.room?.watchers ?? NO_WATCHERS);
   useChatOpen(tab === 'chat');
   return (
     <Sheet label={es.waiting.title} onClose={onClose}>
@@ -100,7 +104,7 @@ function OpenSheet({
           </>
         )}
         {tab === 'chat' && <ChatTab anchor={model.seats.bottom.seat} />}
-        {tab === 'spectators' && <SpectatorsTab count={spectators} />}
+        {tab === 'spectators' && <SpectatorsTab watchers={watchers} />}
       </div>
     </Sheet>
   );
