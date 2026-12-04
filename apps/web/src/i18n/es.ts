@@ -3,6 +3,7 @@ import type { Lance, Rank, Suit } from '@31mus/engine';
 
 import { esPanel } from './es-panel';
 import { esRecount } from './es-recount';
+import { esRooms } from './es-rooms';
 import { n } from './format';
 
 const RANK_NAMES: Record<Rank, string> = {
@@ -149,6 +150,7 @@ export const es = {
   },
   ...esPanel,
   ...esRecount,
+  ...esRooms,
   /** Anuncios para lectores de pantalla (Announcer, ADR-0006 §9). */
   a11y: {
     regions: { polite: 'Anuncios de la mesa', urgent: 'Avisos urgentes' },

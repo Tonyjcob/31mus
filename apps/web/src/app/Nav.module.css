@@ -88,3 +88,7 @@ a.active:hover {
     padding: 10px;
   }
 }
+
+.brand {
+  text-decoration: none;
+}
