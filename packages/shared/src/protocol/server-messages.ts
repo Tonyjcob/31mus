@@ -146,6 +146,16 @@ export const publicSeatSchema = z.object({
 });
 export type PublicSeat = z.output<typeof publicSeatSchema>;
 
+/** Quién se une: usuario registrado o invitado (H6). En la lista de espectadores. */
+export const IDENTITY_KINDS = ['user', 'guest'] as const;
+export type IdentityKind = (typeof IDENTITY_KINDS)[number];
+
+export const publicSpectatorSchema = z.object({
+  nickname: z.string(),
+  kind: z.enum(IDENTITY_KINDS),
+});
+export type PublicSpectator = z.output<typeof publicSpectatorSchema>;
+
 /** Copia en objeto plano del estado sincronizado (`room.state.toJSON()`). */
 export const publicRoomStateSchema = z.object({
   mode: z.enum(ROOM_MODES),
@@ -153,6 +163,13 @@ export const publicRoomStateSchema = z.object({
   status: z.enum(ROOM_STATUSES),
   seats: perSeat(publicSeatSchema),
   spectators: count,
+  /** Quiénes miran, por orden de llegada. */
+  watchers: z.array(publicSpectatorSchema),
+  /**
+   * En pausa (D20): hora del servidor (ms) a la que se cierra la mesa si no vuelve nadie. 0 si no
+   * está en pausa.
+   */
+  closesAt: count,
 });
 export type PublicRoomState = z.output<typeof publicRoomStateSchema>;
 

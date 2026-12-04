@@ -67,6 +67,8 @@ export function roomState(status = 'playing') {
       bot('La Faraona', 'faraona'),
     ],
     spectators: 0,
+    watchers: [],
+    closesAt: 0,
   });
 }
 

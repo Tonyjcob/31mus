@@ -91,8 +91,13 @@ describe('caída y reconexión (D7)', () => {
     await ana.drop();
     await bea.drop();
     await waitUntil(() => (eva.state.status === 'paused' ? true : undefined));
+    // Se publica cuándo se cerrará si no vuelve nadie (D20), para la cuenta atrás del espectador.
+    const { closesAt } = eva.state;
+    expect(closesAt).toBeGreaterThan(Date.now());
+    expect(closesAt).toBeLessThanOrEqual(Date.now() + (TIMING.emptyRoomMs ?? 0));
     await TestClient.reconnect(bench, ana);
     await waitUntil(() => (eva.state.status === 'playing' ? true : undefined));
+    expect(eva.state.closesAt).toBe(0);
   });
 
   it('en el lobby una caída libera el asiento', async () => {
@@ -123,6 +128,11 @@ describe('caída y reconexión (D7)', () => {
     await TestClient.join(bench, ana.roomId, as('ana', { role: 'spectator' }));
     await waitUntil(() => (eva.state.seats.map((s) => s.kind)[0] === 'empty' ? true : undefined));
     expect(eva.state.spectators).toBe(2);
+    // Quiénes miran, por orden de llegada: solo el apodo y si son invitados.
+    expect(eva.state.watchers.map(({ nickname, kind }) => ({ nickname, kind }))).toEqual([
+      { nickname: 'eva', kind: 'guest' },
+      { nickname: 'ana', kind: 'guest' },
+    ]);
   });
 });
 

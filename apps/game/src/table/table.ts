@@ -53,6 +53,11 @@ export class Table {
     return this.session?.status ?? 'lobby';
   }
 
+  /** En pausa (D20): cuándo se cierra la mesa si no vuelve nadie, o `null`. */
+  get closesAt(): number | null {
+    return this.session?.closesAt ?? null;
+  }
+
   /** Marcador de la partida, o `null` mientras se espera en el lobby. */
   get score(): RoomScore | null {
     return this.session?.score ?? null;

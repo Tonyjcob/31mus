@@ -1,7 +1,7 @@
 // Quién está en la sala: jugadores y espectadores, con su identidad verificada. Un jugador sentado
 // en una partida empezada cuya conexión cae sigue aquí como «caído» hasta que vuelve con la misma
 // sesión (reconexión de Colyseus) o con otra nueva (reentrada por `userId`), D7.
-import type { ClientRole } from '@31mus/shared';
+import type { ClientRole, PublicSpectator } from '@31mus/shared';
 import { CloseCode, Deferred, type Client } from '@colyseus/core';
 
 import type { Identity } from '../identity/identity.js';
@@ -40,6 +40,13 @@ export class Participants {
 
   spectators(): number {
     return this.values().filter((p) => p.role === 'spectator').length;
+  }
+
+  /** Quiénes miran, por orden de llegada: solo su apodo y si son invitados. */
+  watchers(): PublicSpectator[] {
+    return this.values()
+      .filter((p) => p.role === 'spectator')
+      .map(({ identity }) => ({ nickname: identity.nickname, kind: identity.kind }));
   }
 
   /** Participantes que no son `userId` ni la sesión `ignore`. */

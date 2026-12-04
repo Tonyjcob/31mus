@@ -25,6 +25,8 @@ function lobby(overrides: Record<string, unknown> = {}) {
     status: 'lobby',
     seats: [human('Iñaki'), EMPTY, EMPTY, human('Maite')],
     spectators: 0,
+    watchers: [],
+    closesAt: 0,
     ...overrides,
   };
 }

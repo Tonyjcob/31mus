@@ -69,6 +69,8 @@ export interface TableSessionDeps {
 export class TableSession {
   private readonly controller: MatchController;
   private emptyTimer: TimerHandle | null = null;
+  /** Hora a la que se cierra la mesa sin humanos (D20), o `null` si no está en pausa. */
+  private closing: number | null = null;
   private closeTimer: TimerHandle | null = null;
   /** Último marcador avisado, para avisar solo cuando cambia. */
   private scoreKey = '';
@@ -97,6 +99,11 @@ export class TableSession {
   get status(): RoomStatus {
     const status = this.controller.status;
     return status === 'idle' ? 'lobby' : status;
+  }
+
+  /** En pausa: hora del reloj del servidor a la que se cierra si no vuelve nadie (D20). */
+  get closesAt(): number | null {
+    return this.closing;
   }
 
   /** Marcador público de la partida (tantos y juegos por pareja), o `null` antes de empezar. */
@@ -130,6 +137,7 @@ export class TableSession {
     if (this.controller.status === 'finished') return;
     if (this.deps.lobby.connectedHumans() === 0) {
       this.controller.pause();
+      this.closing ??= this.deps.scheduler.now() + this.deps.timing.emptyRoomMs;
       this.emptyTimer ??= this.deps.scheduler.schedule(this.deps.timing.emptyRoomMs, () => {
         this.deps.logger.info('mesa sin humanos: se cierra como abandonada');
         this.deps.onClose('abandoned');
@@ -137,6 +145,7 @@ export class TableSession {
     } else {
       this.emptyTimer?.cancel();
       this.emptyTimer = null;
+      this.closing = null;
       this.controller.resume();
     }
     this.deps.onStatusChange();

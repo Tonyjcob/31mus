@@ -11,8 +11,19 @@ const human = (nickname: string): PublicSeat => ({
   connected: true,
 });
 
-function room(seats: PublicRoomState['seats'], mode: PublicRoomState['mode'] = '2v2') {
-  return { mode, visibility: 'private', status: 'lobby', seats, spectators: 0 } as const;
+function room(
+  seats: PublicRoomState['seats'],
+  mode: PublicRoomState['mode'] = '2v2',
+): PublicRoomState {
+  return {
+    mode,
+    visibility: 'private',
+    status: 'lobby',
+    seats,
+    spectators: 0,
+    watchers: [],
+    closesAt: 0,
+  };
 }
 
 const player = (seat: YouMessage['seat']): YouMessage => ({ role: 'player', seat, code: 'K7M4QX' });

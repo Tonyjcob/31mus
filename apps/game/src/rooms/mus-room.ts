@@ -25,7 +25,7 @@ import { Table } from '../table/table.js';
 import { Admission } from './admission.js';
 import { Participants, type ClientAuth, type MusClient, type Participant } from './participants.js';
 import { roomMetadata } from './room-listing.js';
-import { MusRoomState, SeatState, seatFields } from './room-state.js';
+import { MusRoomState, SeatState, seatFields, writePublicState } from './room-state.js';
 import { recipientOf, sendError, sendYou } from './room-messages.js';
 import { hasUnknownPersona, reject, type MusRoomDeps, type MusRoomMetadata } from './room-types.js';
 
@@ -94,6 +94,8 @@ export abstract class MusRoom extends Room<{
       status: 'lobby',
       seats: [0, 1, 2, 3].map(() => new SeatState(seatFields({ kind: 'empty' }))),
       spectators: 0,
+      watchers: [],
+      closesAt: 0,
     });
     this.registerMessages();
     await this.sync();
@@ -271,13 +273,9 @@ export abstract class MusRoom extends Room<{
 
   /** Refleja asientos, estado, espectadores y marcador en el estado público y en los metadatos. */
   private sync(): Promise<void> {
-    const { lobby, status } = this.table;
-    const spectators = this.participants.spectators();
-    this.state.status = status;
-    this.state.spectators = spectators;
-    lobby.occupants.forEach((occupant, seat) => {
-      Object.assign(this.state.seats[seat] ?? {}, seatFields(occupant));
-    });
+    const watchers = this.participants.watchers();
+    writePublicState(this.state, this.table, watchers);
+    const spectators = watchers.length;
     return this.setMetadata(
       roomMetadata({
         table: this.table,
