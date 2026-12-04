@@ -1,6 +1,8 @@
 // Tipos de la sala de mus y rechazo al unirse.
 import type { PerSeat, Rng } from '@31mus/engine';
+import { BOT_PERSONAS } from '@31mus/bots';
 import type {
+  BotChoice,
   ListedSeat,
   RoomErrorCode,
   RoomMode,
@@ -14,6 +16,7 @@ import type { IdentityVerifier } from '../identity/identity.js';
 import type { Logger } from '../infra/logger.js';
 import type { MatchLogStore } from '../match-log/match-log.js';
 import type { TableTiming } from '../table/table-session.js';
+import type { CodeDirectory } from './code-directory.js';
 
 /** Dependencias que inyecta el servidor (nunca vienen del cliente). */
 export interface MusRoomDeps {
@@ -24,6 +27,8 @@ export interface MusRoomDeps {
   readonly matchLog: MatchLogStore;
   /** Tiempos de la mesa; los tests los acortan. */
   readonly timing?: Partial<TableTiming>;
+  /** Códigos de las salas privadas, para buscarlas (`POST /rooms/code`). Lo crea el servidor. */
+  readonly codes?: CodeDirectory;
 }
 
 /**
@@ -44,4 +49,12 @@ export interface MusRoomMetadata {
 /** Rechazo al unirse: el cliente recibe el código de error en el mensaje. */
 export function reject(code: RoomErrorCode): ServerError {
   return new ServerError(ErrorCode.AUTH_FAILED, code);
+}
+
+/** ¿Se eligió algún personaje que no existe? */
+export function hasUnknownPersona(bots: BotChoice): boolean {
+  const chosen = [bots.partner, ...(bots.rivals ?? [])];
+  return chosen.some(
+    (id) => id !== undefined && id !== null && !BOT_PERSONAS.some((p) => p.id === id),
+  );
 }

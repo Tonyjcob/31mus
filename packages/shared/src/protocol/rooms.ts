@@ -5,6 +5,7 @@ import { z } from 'zod';
 
 import { ROOM_MODES, ROOM_STATUSES, ROOM_VISIBILITIES } from './messages.js';
 import { SEAT_KINDS } from './server-messages.js';
+import { privateCodeSchema } from './text.js';
 
 export const ROOMS_PATH = '/rooms';
 
@@ -44,3 +45,23 @@ export type RoomSummary = z.output<typeof roomSummarySchema>;
 
 export const roomsResponseSchema = z.object({ rooms: z.array(roomSummarySchema) });
 export type RoomsResponse = z.output<typeof roomsResponseSchema>;
+
+// --- Buscar una sala privada por su código (`POST /rooms/code`) ---
+
+/** Con un código válido se entra: como jugador si la sala espera gente, a mirar si ya se juega. */
+export const ROOM_BY_CODE_PATH = '/rooms/code';
+
+export const roomByCodeRequestSchema = z.object({ code: privateCodeSchema });
+export type RoomByCodeRequest = z.input<typeof roomByCodeRequestSchema>;
+
+export const roomByCodeResponseSchema = z.object({
+  roomId: z.string().min(1),
+  status: z.enum(ROOM_STATUSES),
+});
+export type RoomByCodeResponse = z.output<typeof roomByCodeResponseSchema>;
+
+/** Respuesta de error de `POST /rooms/code` (400, 404 o 429). */
+export const roomByCodeErrorSchema = z.object({
+  code: z.enum(['INVALID_MESSAGE', 'WRONG_CODE', 'TOO_MANY_ATTEMPTS']),
+});
+export type RoomByCodeError = z.output<typeof roomByCodeErrorSchema>;

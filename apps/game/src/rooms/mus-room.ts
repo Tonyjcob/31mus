@@ -1,7 +1,6 @@
 // Sala de mus en Colyseus (CLAUDE.md §7, ADR-0004). Adaptador fino: valida la entrada con Zod,
 // traduce conexiones y mensajes a `Admission` (quién entra), `Table` (asientos y partida) y
 // `RoomChat` (chat y reacciones), y refleja el estado público.
-import { BOT_PERSONAS } from '@31mus/bots';
 import type { Seat } from '@31mus/engine';
 import {
   CLIENT_MESSAGES,
@@ -28,7 +27,7 @@ import { Participants, type ClientAuth, type MusClient, type Participant } from 
 import { roomMetadata } from './room-listing.js';
 import { MusRoomState, SeatState, seatFields } from './room-state.js';
 import { recipientOf, sendError, sendYou } from './room-messages.js';
-import { reject, type MusRoomDeps, type MusRoomMetadata } from './room-types.js';
+import { hasUnknownPersona, reject, type MusRoomDeps, type MusRoomMetadata } from './room-types.js';
 
 export type { ClientAuth } from './participants.js';
 export type { MusRoomDeps, MusRoomMetadata } from './room-types.js';
@@ -52,12 +51,7 @@ export abstract class MusRoom extends Room<{
     const scheduler = clockScheduler(this.clock);
     const parsed = createRoomOptionsSchema.safeParse(rawOptions);
     if (!parsed.success) throw reject('INVALID_OPTIONS');
-    const chosen = [parsed.data.bots.partner, ...(parsed.data.bots.rivals ?? [])];
-    if (
-      chosen.some((id) => id !== undefined && id !== null && !BOT_PERSONAS.some((p) => p.id === id))
-    ) {
-      throw reject('UNKNOWN_PERSONA');
-    }
+    if (hasUnknownPersona(parsed.data.bots)) throw reject('UNKNOWN_PERSONA');
     const creator = await this.deps.identity.verify(rawOptions);
     if (creator === null) throw reject('INVALID_IDENTITY');
 
@@ -86,6 +80,8 @@ export abstract class MusRoom extends Room<{
       rng: this.deps.rng,
       isPrivate: visibility === 'private',
       creatorUserId: creator.userId,
+      directory: this.deps.codes ?? null,
+      room: { roomId: this.roomId, status: () => this.table.status },
     });
     this.chat = new RoomChat(scheduler);
     // Los límites reales los aplica `Admission` con un error claro. Este tope es solo una red de
@@ -162,6 +158,7 @@ export abstract class MusRoom extends Room<{
   }
 
   override onDispose(): void {
+    this.admission.dispose();
     this.table.dispose();
   }
 
