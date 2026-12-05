@@ -351,7 +351,7 @@ Recuento paso a paso al final de cada mano (D28) con la pausa según los pasos (
 (estado y tantos de cada lance), qué te juegas al responder un envite («No quiero: Ellos +2 ahora ·
 Quiero: se juegan 4 al final») y los «+N» con su motivo durante la mano.
 
-### ⬜ H5 · Lobby, salas y espectador (`apps/web`, parte 2)
+### ✅ H5 · Lobby, salas y espectador (`apps/web`, parte 2)
 **Requisito previo:** pantallas de inicio, Jugar y lobby aprobadas en Penpot.
 
 Portada, lobby con el listado de partidas en curso (pública o privada con candado, modo, asientos y
@@ -361,6 +361,68 @@ con los 4 asientos y modo espectador. Aplica D6.
 **DoD**
 - E2E Playwright: crear una sala privada, unirse con el código, llenarla, jugar y entrar como espectador.
 - Funciona en el móvil.
+
+**Notas de cierre (5/12/2026, pendiente de la revisión de Antonio)**
+- Pantallas aprobadas en Penpot el 4/12/2026: Inicio, Jugar → Casual, Partidas en curso y Sala de
+  espera, en escritorio y móvil. La barra «Estás mirando» y la pausa vista por un espectador ya
+  estaban aprobadas en H4.
+- DoD verificada:
+  - `pnpm test:e2e` (Playwright, Chromium), también en el CI: un jugador crea una sala privada «Tú y
+    un amigo», otro se une con el código y se sienta, la partida empieza sola, los dos juegan una mano
+    y un espectador entra con el mismo código y la ve acabar. Otras dos pruebas: una mano contra bots,
+    y un espectador que entra desde Partidas y ve la pausa con cuenta atrás y la placa «Desconectado»
+    cuando el jugador abandona. Estables (9 de 9 con `--repeat-each=3`).
+  - En el navegador, con dos identidades (`localhost` y `127.0.0.1`), a 1440 y 390 px: crear, unirse
+    escribiendo el código en minúsculas, sala de espera, sentarse y mesa en las dos pestañas, sin
+    desbordes ni errores en la consola.
+- Lo nuevo:
+  - `GET /rooms`: listado con solo datos públicos (modo, visibilidad, estado, asientos, marcador,
+    espectadores). Las privadas salen con candado; el código no sale nunca (test).
+  - `POST /rooms/code`: busca la sala de un código; los fallos cuentan por IP con
+    `PRIVATE_CODE_MAX_FAILS`.
+  - Estado público con quiénes miran (apodo y tipo) y la hora de cierre de la pausa (D20).
+  - `serve:test --timing e2e`: bots rápidos y el resto de tiempos reales.
+  - Web: `features/rooms/`, `features/waiting/`, `PauseNotice` y la barra «Estás mirando». Sin botón
+    «Empezar»: la partida empieza sola con el último humano (CLAUDE.md §7).
+- Tests:
+  - motor: 189, cobertura del 100 % de sentencias;
+  - `shared`: 54;
+  - `game`: 108, cobertura del 98,1 %;
+  - `web`: 257, cobertura del 96,2 %, más 2 de integración y 3 e2e.
+- Arquitectura en `docs/ARQUITECTURA.md` §9 y §10.
+- Auditoría WCAG 2.2 AA (las pantallas nuevas y el modo espectador, 1440 y 390 px). Arreglado:
+  - el contador del filtro elegido en Partidas no llegaba a 4,5:1;
+  - la sala de espera móvil no tenía región principal; la columna de Inicio y los botones del pie de
+    Partidas en móvil no estaban en ninguna región;
+  - los asientos libres se anunciaban todos igual: ahora «Sentarse: Libre, a la izquierda»;
+  - el menú de la sala no tenía nombre;
+  - el número de la cabecera de las listas se leía dos veces.
+  - Foco visible en todos los controles (borde dorado de 2 px).
+- Crítica de diseño: lo que propone va en la deuda (pide decisión de Antonio).
+- `/code-review` de la rama: sin errores. Arreglado aparte: la lista de espectadores no se rehacía si
+  un espectador cambiaba de invitado a usuario con el mismo apodo.
+- Diferencias con Penpot y con el plan:
+  - Todos salen como «Invitado» y no se dice quién creó la sala: no hay cuentas hasta H6.
+  - El chat no tiene avisos de sistema («Maite se ha sentado»).
+  - En pausa, el historial no lleva la línea «Sin jugadores conectados: partida en pausa» y las placas
+    no enseñan el reloj congelado.
+  - Entrar desde la lista con «Sentarse» lleva a la sala sin sentarse: el asiento se elige dentro.
+
+**Deuda técnica detectada**
+- Pendiente de decisión de Antonio (tocan pantallas aprobadas o tokens):
+  - El borde de las casillas del código va a 1,43:1 (1.4.11 pide 3:1). Solo hay un token de borde
+    (`--border-subtle`); propuesta: usar `--text-tertiary` para ese borde.
+  - El filtro elegido de Partidas se distingue poco de los otros.
+  - «Sentarse» desde la lista podría sentar directamente en el primer asiento libre.
+  - En la pausa, «No queda nadie conectado» choca con que el espectador sí lo está: propuesta, «No
+    queda ningún jugador conectado».
+- «Ver todas» mide 18 px de alto: cumple 2.5.8 por el espacio de alrededor, no por tamaño.
+- `POST /rooms/code` y las salas privadas cuentan los fallos por la IP que llega en las cabeceras del
+  proxy, como Colyseus: en H9/H10, Caddy tiene que fijarlas.
+- El código se busca en un `Map`, no con comparación en tiempo constante. Con 5 fallos por minuto no
+  se puede explotar; se revisa en H9.
+- Un código correcto de una sala ya acabada cuenta como fallo.
+- La partida contra bots que Antonio tenía pendiente desde H2 se hace al cerrar este hito.
 
 ### ⬜ H6 · API y autenticación (`apps/api`)
 Registro y login con email (argon2id y verificación en modo stub), Google OAuth, invitados,

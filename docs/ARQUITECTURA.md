@@ -165,6 +165,9 @@ falso:
 |---|---|
 | `rooms/mus-room.ts` | Adaptador de Colyseus: valida cada mensaje con Zod, traduce conexiones (`onJoin`, `onDrop`, `onReconnect`, `onLeave`) y refleja el estado público |
 | `rooms/admission.ts`, `rooms/participants.ts` | Quién entra (código privado, plazas, espectadores ≤ 5) y quién está conectado o caído |
+| `rooms/room-state.ts` | Estado público de la sala: asientos, estado, quiénes miran (`watchers`, apodo y tipo) y `closesAt`, la hora del servidor a la que se cierra una mesa en pausa (D20) |
+| `rooms/room-listing.ts` | `GET /rooms`: copia los metadatos de cada sala campo a campo con `roomSummarySchema` (modo, visibilidad, estado, asientos, marcador, espectadores). Las privadas salen con candado; su código, nunca |
+| `rooms/code-directory.ts` | `POST /rooms/code`: busca la sala de un código privado (devuelve `roomId` y estado). Cada fallo cuenta por IP con el límite de unirse a una sala (`PRIVATE_CODE_MAX_FAILS`). En memoria, como el resto |
 | `table/table.ts` | Lobby + partida: sentarse, empezar por modo, ceder el asiento al bot y recuperarlo (D7) |
 | `table/lobby.ts` | Asientos, modos y personajes (elegidos al crear; el resto por sorteo, D22) |
 | `table/table-session.ts` | Quién controla cada asiento, pausa sin humanos y cierre por abandono (D20) o tras el fin |
@@ -177,7 +180,7 @@ falso:
 | `identity/` | Puerto de identidad; en H3 solo la de desarrollo, que se niega a arrancar en producción |
 
 **Qué viaja.** El `Schema` de Colyseus solo tiene datos públicos (modo, estado, asientos con apodo o
-personaje, número de espectadores). La partida va en mensajes por cliente: `game:view` (vista filtrada,
+personaje, espectadores con apodo y tipo, y la hora de cierre de la pausa). La partida va en mensajes por cliente: `game:view` (vista filtrada,
 acciones legales y `deadline`, solo para su asiento), `game:events` (eventos filtrados),
 `game:actionResult`, `room:you`, `room:error`, `chat:message` y `reaction`. Contratos en
 `packages/shared/src/protocol/`.
@@ -187,6 +190,8 @@ Lines en `apps/game/.data/match-logs/` (ignorado por git); en H6, Prisma desde `
 
 **Herramientas.** `pnpm --filter @31mus/game play` (cliente de consola contra `pnpm dev`) y
 `pnpm --filter @31mus/game play:script` (partida completa con servidor propio y tiempos cortos).
+`serve:test` arranca un servidor para las pruebas de la web; `--timing` elige los tiempos: `fast`
+(integración, todo corto) o `e2e` (bots rápidos; turno, fin de mano y pausa con los tiempos reales).
 Viven en `src/cli/`, fuera del build.
 
 **Pruebas.** Unidad con reloj falso (controlador, turnos, lobby, chat, log); integración con clientes
@@ -204,9 +209,11 @@ Las pantallas siguen el archivo de Penpot (ADR-0005), con los tokens de `package
 |---|---|
 | `net/` | `GameClient` sobre `@colyseus/sdk` detrás del puerto `room-port`: crear y unirse a salas, reconexión, `actionId` y versión de cada jugada; valida con Zod **todo** lo que llega. Identidad de desarrollo y `GET /personas` |
 | `store/` | Store de Zustand alimentado **solo** por mensajes del servidor (`reduce.ts`, puro): sala, vista, acciones legales, `deadline`, línea de tiempo de eventos, chat y reacciones |
-| `app/` | Rutas (React Router), `GameSession` (une `net` y `store`), navegación de escritorio y móvil, puntos de corte y preferencia de sonido |
+| `app/` | Rutas (React Router: `/` Inicio, `/jugar/*`, `/partidas`, `/mesa/:roomId`), `GameSession` (une `net` y `store`; crear sala, unirse como jugador o espectador, con código), navegación de escritorio y móvil, puntos de corte y preferencia de sonido |
+| `features/rooms/` | Inicio, Jugar → Casual (crear sala, unirse con código, salas que buscan gente) y Partidas en curso con filtros por estado. Listado con TanStack Query sobre `GET /rooms`, refrescado cada `ROOMS_REFRESH_MS` |
+| `features/waiting/` | Sala de espera mientras la sala está en el lobby: los 4 asientos, código y «Sentarse». No hay botón «Empezar»: la partida empieza sola al sentarse el último humano (`HUMANS_REQUIRED`) |
 | `features/bot-picker/` | Selector «Contra bots»: compañero y rivales elegidos o al azar (`botChoice` con `null`) |
-| `features/table/` | Mesa de escritorio y móvil: placas, mano propia, acciones a partir de `legalActions`, lance, momentos (fin de mano, fin de partida, bot sustituto) |
+| `features/table/` | Mesa de escritorio y móvil: placas, mano propia, acciones a partir de `legalActions`, lance, momentos (fin de mano, fin de partida, bot sustituto, pausa sin jugadores con cuenta atrás hasta `closesAt`). Al mirar: barra «Estás mirando», sin acciones ni mano propia, y placa «Desconectado» en pausa |
 | `features/recount/` | Recuento paso a paso del fin de mano (D28): pasos desde los eventos `lanceCounted`, ritmo local desde `handEnded`, marcador y juegos en cada paso, cartas resaltadas, frase y tarjeta del paso. El estado local («Ver todo», `prefers-reduced-motion`) va en `RecountProvider`, no en el store |
 | `features/panel/`, `features/reactions/` | Panel con pestañas (lances, historial, recuento, chat, espectadores) y reacciones flotantes |
 | `ui/` | Componentes de Penpot (carta, placa, marcador, botones, avatar, tarjeta de bot…) |
@@ -229,4 +236,8 @@ entonces no hay pasos.
 **Pruebas.** Vitest + Testing Library con una sala falsa (`testing/`); jsdom cuenta como móvil y los
 tests de escritorio fuerzan la consulta de medios. `pnpm --filter @31mus/web test:integration`
 juega una partida `solo` completa y una recarga a mitad de mano contra el servidor real
-(`serve:test`), y comprueba que el recuento de cada mano cuadra con los eventos del servidor. Los e2e con Playwright llegan en H5.
+(`serve:test`), y comprueba que el recuento de cada mano cuadra con los eventos del servidor.
+`pnpm test:e2e` (Playwright, Chromium, también en el CI) levanta `serve:test --timing e2e` y Vite en
+puertos propios y prueba tres flujos en `apps/web/e2e/`: una mano contra bots; una sala privada creada,
+llenada con el código, jugada y mirada por un espectador; y un espectador que entra desde Partidas y
+ve la pausa cuando el jugador abandona. Cada jugador es un contexto de navegador con su identidad.
