@@ -32,7 +32,8 @@ function FreeSeat({
   readonly layout: SeatLayout;
   readonly onSit: (seat: Seat) => void;
 }) {
-  const where = seat.partner === null ? es.waiting.free : es.waiting.pairOf(seat.partner);
+  const where =
+    seat.partner === null ? es.waiting.freeAt(seat.position) : es.waiting.pairOf(seat.partner);
   const sit = () => {
     onSit(seat.seat);
   };

@@ -18,6 +18,14 @@ const MODE_IN_LIST: Record<JoinMode | 'solo', string> = {
   solo: 'Contra bots',
 };
 
+/** Dónde queda un asiento visto desde abajo (lectores de pantalla). */
+const PLACES: Record<'bottom' | 'right' | 'top' | 'left', string> = {
+  bottom: 'abajo',
+  right: 'a la derecha',
+  top: 'enfrente',
+  left: 'a la izquierda',
+};
+
 const missing = (count: number) => (count === 1 ? 'Falta 1.' : `Faltan ${n(count)}.`);
 
 export const esRooms = {
@@ -33,6 +41,7 @@ export const esRooms = {
     rankedSoon: 'Llega con la primera temporada',
     live: 'Partidas en curso',
     seeAll: 'Ver todas',
+    more: 'Otras formas de jugar',
     noLive: 'Ahora no se juega ninguna partida. Crea una sala y empieza tú.',
   },
   casual: {
@@ -55,6 +64,7 @@ export const esRooms = {
     nonePlaying: 'Ahora no se juega ninguna partida.',
     privateHint: 'Las partidas privadas llevan candado: para mirarlas hace falta su código.',
     haveCode: 'Tengo un código',
+    actions: 'Crear o unirse a una sala',
   },
   create: {
     title: 'Crear sala',
@@ -120,6 +130,7 @@ export const esRooms = {
     startsAloneShort: 'Empieza sola cuando se siente el último.',
     starting: 'Ya estáis todos. Empieza la partida…',
     free: 'Libre',
+    freeAt: (place: keyof typeof PLACES) => `Libre, ${PLACES[place]}`,
     pairOf: (nickname: string) => `Pareja de ${nickname}`,
     rivalPair: 'Pareja rival',
     botLine: 'Juega cuando empiece',
@@ -140,6 +151,7 @@ export const esRooms = {
     chat: 'Chat de la sala',
     leave: 'Salir de la sala',
     room: 'Sala',
+    menu: 'Menú de la sala',
     errors: {
       SEAT_TAKEN: 'Alguien se ha sentado ahí antes. Elige otro asiento.',
       SEAT_NOT_ALLOWED: 'En «Tú y un amigo» os sentáis los dos en la misma pareja.',

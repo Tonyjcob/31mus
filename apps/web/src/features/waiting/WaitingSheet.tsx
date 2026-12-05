@@ -45,7 +45,7 @@ export function WaitingMenu() {
       <button
         ref={button}
         type="button"
-        aria-label={es.panel.menu}
+        aria-label={es.waiting.menu}
         aria-expanded={open}
         aria-controls={menuId}
         className={styles.menuButton}

@@ -178,7 +178,9 @@ describe('Inicio', () => {
   it('se puede entrar con un código', async () => {
     const codes = { K7M4QX: { roomId: 'sala-7', status: 'lobby' as const } };
     const { matchmaker } = mount('/', { rooms: fakeRoomsApi([], codes) });
-    await userEvent.type(screen.getByLabelText(es.home.codeTitle), 'K7M4QX');
+    // El código y la clasificatoria van en la columna lateral, con nombre propio.
+    const aside = screen.getByRole('complementary', { name: es.home.more });
+    await userEvent.type(within(aside).getByLabelText(es.home.codeTitle), 'K7M4QX');
     await userEvent.click(screen.getByRole('button', { name: es.join.submit }));
     await waitFor(() => {
       expect(matchmaker.calls).toContainEqual({
@@ -193,7 +195,8 @@ describe('en móvil', () => {
   it('«Tengo un código» de Partidas lleva a Casual con el foco en el código', async () => {
     vi.unstubAllGlobals();
     const { router } = mount('/partidas');
-    await userEvent.click(screen.getByRole('button', { name: es.games.haveCode }));
+    const actions = screen.getByRole('region', { name: es.games.actions });
+    await userEvent.click(within(actions).getByRole('button', { name: es.games.haveCode }));
     expect(router.state.location.pathname).toBe('/jugar/casual');
     await waitFor(() => {
       expect(document.activeElement).toBe(screen.getByLabelText(es.join.title));

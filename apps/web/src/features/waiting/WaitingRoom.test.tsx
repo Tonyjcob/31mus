@@ -146,4 +146,18 @@ describe('sala de espera en móvil', () => {
     );
     expect(room.sent.at(-1)).toEqual({ type: CLIENT_MESSAGES.takeSeat, payload: { seat: 1 } });
   });
+
+  it('todo va en el contenido principal y los huecos sin compañero dicen dónde están', async () => {
+    await openWaiting(lobby({ seats: [human('Iñaki'), EMPTY, EMPTY, EMPTY] }));
+    const main = screen.getByRole('main');
+    expect(within(main).getByRole('heading', { level: 1 }).textContent).toBe(es.waiting.title);
+    expect(within(main).getByRole('button', { name: es.waiting.menu })).toBeTruthy();
+    for (const name of [
+      es.waiting.sitAt(es.waiting.pairOf('Iñaki')),
+      es.waiting.sitAt(es.waiting.freeAt('right')),
+      es.waiting.sitAt(es.waiting.freeAt('left')),
+    ]) {
+      expect(within(main).getByRole('button', { name })).toBeTruthy();
+    }
+  });
 });

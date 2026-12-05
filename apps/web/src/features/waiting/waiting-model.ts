@@ -18,6 +18,8 @@ export type WaitingSeat =
       readonly kind: 'free';
       readonly seat: Seat;
       readonly side: Side;
+      /** Dónde está en la mesa: distingue los huecos libres que no tienen compañero. */
+      readonly position: Position;
       /** Apodo del compañero de ese asiento, si ya está sentado. */
       readonly partner: string | null;
       /** Si quien mira puede sentarse ahí. */
@@ -50,7 +52,7 @@ export function waitingModel(room: PublicRoomState, you: YouMessage | null): Wai
   const allowed = (seat: Seat) =>
     mode !== 'duo_vs_bots' || others.every((other) => teamOf(other) === teamOf(seat));
 
-  const seatModel = (seat: Seat): WaitingSeat => {
+  const seatModel = (seat: Seat, position: Position): WaitingSeat => {
     const side = sideOf(seat, anchor);
     const occupant = room.seats[seat];
     if (occupant.kind === 'human') return { kind: 'player', seat, side, name: occupant.nickname };
@@ -60,6 +62,7 @@ export function waitingModel(room: PublicRoomState, you: YouMessage | null): Wai
       kind: 'free',
       seat,
       side,
+      position,
       partner: partner.kind === 'human' ? partner.nickname : null,
       canSit: player && allowed(seat),
     };
@@ -71,7 +74,7 @@ export function waitingModel(room: PublicRoomState, you: YouMessage | null): Wai
     code: you?.code ?? null,
     spectator: you?.role === 'spectator',
     seats: Object.fromEntries(
-      POSITIONS.map((position) => [position, seatModel(seatAt(anchor, position))]),
+      POSITIONS.map((position) => [position, seatModel(seatAt(anchor, position), position)]),
     ) as Record<Position, WaitingSeat>,
     missing: Math.max(0, HUMANS_REQUIRED[room.mode] - humans.length),
   };

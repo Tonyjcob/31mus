@@ -119,7 +119,7 @@ export function GamesPage() {
         {list}
       </main>
       <div className={styles.dock}>
-        <div className={styles.footer}>
+        <section aria-label={es.games.actions} className={styles.footer}>
           <Button
             size="L"
             onClick={() => {
@@ -137,7 +137,7 @@ export function GamesPage() {
           >
             {es.games.haveCode}
           </Button>
-        </div>
+        </section>
         <MobileNav />
       </div>
     </div>

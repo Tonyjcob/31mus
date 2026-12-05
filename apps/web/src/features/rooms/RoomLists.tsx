@@ -41,7 +41,9 @@ function Heading({ title, count, id }: { title: string; count: number; id: strin
   return (
     <h2 id={id} className={styles.heading}>
       {title}
-      <span className={styles.count}>{count}</span>
+      <span className={styles.count} aria-hidden="true">
+        {count}
+      </span>
     </h2>
   );
 }

@@ -121,10 +121,10 @@ export function HomePage() {
           {hero}
           {liveList}
         </main>
-        <div className={layout.aside}>
+        <aside aria-label={es.home.more} className={layout.aside}>
           {code}
           {ranked}
-        </div>
+        </aside>
       </div>
     );
   }

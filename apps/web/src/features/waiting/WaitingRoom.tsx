@@ -75,7 +75,7 @@ function MobileWaiting({
 }) {
   const { seats } = model;
   return (
-    <div className={styles.mobile}>
+    <main className={styles.mobile}>
       <header className={styles.topBar}>
         <div>
           <h1 className={styles.title}>{es.waiting.title}</h1>
@@ -100,7 +100,7 @@ function MobileWaiting({
       <WaitingSeat seat={seats.bottom} layout="compact" onSit={onSit} />
       {model.code !== null && <CodeCard code={model.code} mobile />}
       <WaitingSheet model={model} />
-    </div>
+    </main>
   );
 }
 

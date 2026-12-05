@@ -39,3 +39,8 @@
   color: var(--text-tertiary);
   font: var(--type-ui-caption);
 }
+
+/* Sobre el fondo de la pastilla elegida el terciario no llega a 4,5:1 (WCAG 1.4.3). */
+.on .count {
+  color: var(--text-secondary);
+}
