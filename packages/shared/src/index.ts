@@ -20,3 +20,4 @@ export {
 } from './protocol/text.js';
 export * from './protocol/messages.js';
 export * from './protocol/server-messages.js';
+export * from './protocol/rooms.js';

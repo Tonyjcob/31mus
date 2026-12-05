@@ -1,3 +1,4 @@
+/* `Espectadores` del panel en Penpot: cupo, filas de 55 px en `bg.raised` y la nota. */
 .spectators {
   display: flex;
   flex-direction: column;
@@ -7,14 +8,49 @@
 .count,
 .rule {
   margin: 0;
+  color: var(--text-tertiary);
   font: var(--type-ui-caption);
   letter-spacing: var(--type-ui-caption-tracking);
 }
 
-.count {
-  color: var(--text-secondary);
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.rule {
-  color: var(--text-tertiary);
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  min-height: 55px;
+  padding: var(--space-8) var(--space-12);
+  border-radius: var(--radius-md);
+  background: var(--bg-raised);
+}
+
+.avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  background: var(--action-secondary);
+  font: var(--type-ui-body-strong);
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+}
+
+.name {
+  font: var(--type-ui-body-strong);
 }

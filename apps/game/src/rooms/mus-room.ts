@@ -1,10 +1,10 @@
 // Sala de mus en Colyseus (CLAUDE.md §7, ADR-0004). Adaptador fino: valida la entrada con Zod,
 // traduce conexiones y mensajes a `Admission` (quién entra), `Table` (asientos y partida) y
 // `RoomChat` (chat y reacciones), y refleja el estado público.
-import { BOT_PERSONAS } from '@31mus/bots';
 import type { Seat } from '@31mus/engine';
 import {
   CLIENT_MESSAGES,
+  HUMANS_REQUIRED,
   MAX_CLIENT_MESSAGES_PER_SECOND,
   MAX_SPECTATORS,
   SERVER_MESSAGES,
@@ -20,14 +20,14 @@ import { Room, ServerError, type AuthContext, type RoomException } from '@colyse
 import { RoomChat, type ChatOutcome } from '../chat/room-chat.js';
 import type { Logger } from '../infra/logger.js';
 import { clockScheduler } from '../infra/scheduler.js';
-import { HUMANS_REQUIRED } from '../table/lobby.js';
 import { DEFAULT_TABLE_TIMING, type Recipient } from '../table/table-session.js';
 import { Table } from '../table/table.js';
 import { Admission } from './admission.js';
 import { Participants, type ClientAuth, type MusClient, type Participant } from './participants.js';
-import { MusRoomState, SeatState, seatFields } from './room-state.js';
+import { roomMetadata } from './room-listing.js';
+import { MusRoomState, SeatState, seatFields, writePublicState } from './room-state.js';
 import { recipientOf, sendError, sendYou } from './room-messages.js';
-import { reject, type MusRoomDeps, type MusRoomMetadata } from './room-types.js';
+import { hasUnknownPersona, reject, type MusRoomDeps, type MusRoomMetadata } from './room-types.js';
 
 export type { ClientAuth } from './participants.js';
 export type { MusRoomDeps, MusRoomMetadata } from './room-types.js';
@@ -51,12 +51,7 @@ export abstract class MusRoom extends Room<{
     const scheduler = clockScheduler(this.clock);
     const parsed = createRoomOptionsSchema.safeParse(rawOptions);
     if (!parsed.success) throw reject('INVALID_OPTIONS');
-    const chosen = [parsed.data.bots.partner, ...(parsed.data.bots.rivals ?? [])];
-    if (
-      chosen.some((id) => id !== undefined && id !== null && !BOT_PERSONAS.some((p) => p.id === id))
-    ) {
-      throw reject('UNKNOWN_PERSONA');
-    }
+    if (hasUnknownPersona(parsed.data.bots)) throw reject('UNKNOWN_PERSONA');
     const creator = await this.deps.identity.verify(rawOptions);
     if (creator === null) throw reject('INVALID_IDENTITY');
 
@@ -85,6 +80,8 @@ export abstract class MusRoom extends Room<{
       rng: this.deps.rng,
       isPrivate: visibility === 'private',
       creatorUserId: creator.userId,
+      directory: this.deps.codes ?? null,
+      room: { roomId: this.roomId, status: () => this.table.status },
     });
     this.chat = new RoomChat(scheduler);
     // Los límites reales los aplica `Admission` con un error claro. Este tope es solo una red de
@@ -97,6 +94,8 @@ export abstract class MusRoom extends Room<{
       status: 'lobby',
       seats: [0, 1, 2, 3].map(() => new SeatState(seatFields({ kind: 'empty' }))),
       spectators: 0,
+      watchers: [],
+      closesAt: 0,
     });
     this.registerMessages();
     await this.sync();
@@ -161,6 +160,7 @@ export abstract class MusRoom extends Room<{
   }
 
   override onDispose(): void {
+    this.admission.dispose();
     this.table.dispose();
   }
 
@@ -271,23 +271,19 @@ export abstract class MusRoom extends Room<{
     sendYou(client, participant.role, this.seatOf(participant), this.admission.code);
   }
 
-  /** Refleja asientos, estado y espectadores en el estado público y en los metadatos. */
+  /** Refleja asientos, estado, espectadores y marcador en el estado público y en los metadatos. */
   private sync(): Promise<void> {
-    const { lobby, status } = this.table;
-    const spectators = this.participants.spectators();
-    this.state.status = status;
-    this.state.spectators = spectators;
-    lobby.occupants.forEach((occupant, seat) => {
-      Object.assign(this.state.seats[seat] ?? {}, seatFields(occupant));
-    });
-    return this.setMetadata({
-      mode: lobby.mode,
-      visibility: this.options.visibility,
-      hasCode: this.admission.code !== null,
-      seatsTaken: lobby.humansSeated(),
-      spectators,
-      status,
-    });
+    const watchers = this.participants.watchers();
+    writePublicState(this.state, this.table, watchers);
+    const spectators = watchers.length;
+    return this.setMetadata(
+      roomMetadata({
+        table: this.table,
+        visibility: this.options.visibility,
+        hasCode: this.admission.code !== null,
+        spectators,
+      }),
+    );
   }
 }
 

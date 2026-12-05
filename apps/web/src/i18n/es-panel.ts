@@ -137,6 +137,16 @@ export const esPanel = {
     count: (count: number, max: number) => `${n(count)} de ${n(max)} mirando`,
     none: 'Nadie está mirando esta mesa.',
     rule: 'Ven la mesa y el marcador, pero ninguna carta hasta el final de la mano.',
+    list: 'Quién está mirando',
+    guest: 'Invitado',
+    watching: 'Estás mirando · no ves las cartas hasta el final de la mano',
+  },
+  pause: {
+    title: 'Partida en pausa',
+    detail: 'No queda nadie conectado.',
+    closesIn: 'Se cierra en',
+    closesInLabel: (minutes: number) =>
+      minutes <= 1 ? 'Se cierra en menos de un minuto' : `Se cierra en ${n(minutes)} minutos`,
   },
   reactions: {
     open: 'Reacciones',

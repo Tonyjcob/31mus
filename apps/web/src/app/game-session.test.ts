@@ -4,12 +4,13 @@ import { describe, expect, it } from 'vitest';
 import type { ClientEvent } from '../net/game-client';
 import { memoryStore } from '../net/storage';
 import { FakeRoom, fakeMatchmaker } from '../testing/fake-room';
+import { fakeRoomsApi } from '../testing/fake-rooms';
 import { viewMessage } from '../testing/fixtures';
 import { GameSession } from './game-session';
 
 const IDENTITY = { userId: 'u-42', nickname: 'Invitado 0042' };
 
-function setup(room = new FakeRoom()) {
+function setup(room = new FakeRoom(), rooms = fakeRoomsApi()) {
   const matchmaker = fakeMatchmaker(room);
   const events: ClientEvent[] = [];
   const session = new GameSession({
@@ -18,10 +19,11 @@ function setup(room = new FakeRoom()) {
     identity: () => IDENTITY,
     dispatch: (event) => events.push(event),
     personas: () => Promise.resolve([]),
+    rooms,
     now: () => 1_000,
     warn: () => undefined,
   });
-  return { room, matchmaker, events, session };
+  return { room, matchmaker, events, session, rooms };
 }
 
 function actions(room: FakeRoom): unknown[] {
@@ -135,5 +137,54 @@ describe('GameSession', () => {
     await session.startSolo();
     expect(session.sendChat('hola')).toBe(true);
     expect(room.sent.at(-1)).toEqual({ type: CLIENT_MESSAGES.chat, payload: { text: 'hola' } });
+  });
+
+  describe('salas casuales', () => {
+    it('crea la sala y sienta al creador en el 0; en solo no hace falta', async () => {
+      const { room, matchmaker, session } = setup();
+      await expect(session.createRoom({ mode: '2v2', visibility: 'private' })).resolves.toBe(
+        'sala-1',
+      );
+      expect(matchmaker.calls[0]).toEqual({
+        kind: 'create',
+        arg: { ...IDENTITY, mode: '2v2', visibility: 'private' },
+      });
+      expect(room.sent).toContainEqual({ type: CLIENT_MESSAGES.takeSeat, payload: { seat: 0 } });
+      const solo = setup();
+      await solo.session.createRoom({ mode: 'solo' });
+      expect(solo.room.sent.filter((m) => m.type === CLIENT_MESSAGES.takeSeat)).toEqual([]);
+    });
+
+    it('entra como jugador si la sala del código espera gente y a mirar si ya se juega', async () => {
+      const rooms = fakeRoomsApi([], {
+        K7M4QX: { roomId: 'espera', status: 'lobby' },
+        ABC234: { roomId: 'juego', status: 'playing' },
+      });
+      const { matchmaker, session } = setup(new FakeRoom(), rooms);
+      await expect(session.joinByCode('k7m4qx')).resolves.toMatchObject({ ok: true });
+      await session.joinByCode('ABC234');
+      expect(matchmaker.calls.map((c) => c.arg)).toEqual([
+        { roomId: 'espera', ...IDENTITY, role: 'player', code: 'K7M4QX' },
+        { roomId: 'juego', ...IDENTITY, role: 'spectator', code: 'ABC234' },
+      ]);
+      await expect(session.joinByCode('ZZZZZZ')).resolves.toEqual({
+        ok: false,
+        code: 'WRONG_CODE',
+      });
+      expect(matchmaker.calls).toHaveLength(2);
+    });
+
+    it('cambia de asiento, se levanta y lista las salas', async () => {
+      const rooms = fakeRoomsApi([]);
+      const { room, session } = setup(new FakeRoom(), rooms);
+      await session.joinRoom('sala-1', { role: 'player', code: null });
+      session.takeSeat(2);
+      session.leaveSeat();
+      expect(room.sent.map((m) => m.type)).toEqual([
+        CLIENT_MESSAGES.takeSeat,
+        CLIENT_MESSAGES.leaveSeat,
+      ]);
+      await expect(session.loadRooms()).resolves.toEqual([]);
+    });
   });
 });

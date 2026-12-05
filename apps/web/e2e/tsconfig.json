@@ -1,0 +1,7 @@
+{
+  "extends": "@31mus/config/tsconfig/vite.json",
+  "compilerOptions": {
+    "types": []
+  },
+  "include": ["."]
+}

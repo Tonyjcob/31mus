@@ -1,0 +1,208 @@
+/* Distribución de `Sala de espera — Escritorio (1440)` y `— Móvil (390)` de Penpot. */
+
+/* --- Escritorio: como la mesa, con el panel de la sala a la derecha. --- */
+.desktop {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: var(--space-20);
+  min-height: 100dvh;
+  padding: var(--space-20);
+}
+
+.center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+.row {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 800px;
+}
+
+/* Tapete: el de la mesa (800 × 720, radio 140, borde de 14). El estado y los dos asientos de los
+   lados, centrados en vertical. */
+.felt {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 27px;
+  width: 100%;
+  max-width: 800px;
+  aspect-ratio: 10 / 9;
+  padding: 36px var(--space-32);
+  border-radius: var(--radius-table);
+  background:
+    radial-gradient(39.6% 40% at 50% 50%, var(--felt-center), transparent), var(--felt-base);
+  box-shadow:
+    inset 0 0 0 14px var(--felt-rail),
+    var(--felt-inner);
+}
+
+.sides {
+  display: grid;
+  grid-template-columns: minmax(0, 264px) minmax(0, 264px);
+  justify-content: space-between;
+}
+
+.panel {
+  position: sticky;
+  top: var(--space-20);
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - 2 * var(--space-20));
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--bg-panel);
+}
+
+.panelBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-16);
+  min-height: 0;
+  padding: var(--space-20);
+  overflow-y: auto;
+}
+
+.panelFooter {
+  padding: 0 var(--space-20) var(--space-20);
+}
+
+.separator {
+  width: 100%;
+  height: 1px;
+  margin: 0;
+  border: 0;
+  background: var(--border-subtle);
+}
+
+.section {
+  font: var(--type-ui-label);
+}
+
+@media (width < 1280px) {
+  .desktop {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+}
+
+/* --- Móvil --- */
+/* Abajo queda sitio para la barra de la hoja (84 px). */
+.mobile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 0 var(--space-8) 100px;
+}
+
+.topBar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  min-height: 64px;
+  padding-left: var(--space-8);
+}
+
+.title {
+  font: var(--type-display-m);
+}
+
+.summary {
+  color: var(--text-secondary);
+  font: var(--type-ui-caption);
+}
+
+.menuWrap {
+  position: relative;
+}
+
+.menuButton {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--bg-raised);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.menuButton:hover {
+  background: var(--bg-hover);
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + var(--space-8));
+  right: 0;
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-12);
+  border-radius: var(--radius-md);
+  background: var(--bg-raised);
+  box-shadow: var(--elevation-float);
+}
+
+/* Tapete móvil de la mesa: radio 72 y borde de 10. */
+.feltMobile {
+  display: grid;
+  grid-template-columns: 84px 1fr 84px;
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    'top top top'
+    'left middle right';
+  gap: var(--space-8);
+  min-height: 352px;
+  padding: 18px 18px var(--space-20);
+  border-radius: 72px;
+  background:
+    radial-gradient(39.6% 40% at 50% 50%, var(--felt-center), transparent), var(--felt-base);
+  box-shadow:
+    inset 0 0 0 10px var(--felt-rail),
+    var(--felt-inner);
+}
+
+.top {
+  grid-area: top;
+  display: flex;
+  justify-content: center;
+}
+
+.left,
+.right {
+  align-self: center;
+}
+
+.left {
+  grid-area: left;
+}
+
+.right {
+  grid-area: right;
+}
+
+.middle {
+  grid-area: middle;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Una placa arriba ocupa todo el ancho, como en la mesa; el asiento libre va centrado. */
+.top > [role='group'] {
+  flex: 1;
+}

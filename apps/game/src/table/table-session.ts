@@ -13,6 +13,7 @@ import {
   TURN_TIMEOUT_MS,
   type ActionResultMessage,
   type GameActionMessage,
+  type RoomScore,
   type RoomStatus,
 } from '@31mus/shared';
 
@@ -58,7 +59,7 @@ export interface TableSessionDeps {
   readonly logger: Logger;
   readonly timing: TableTiming;
   recipients(): Iterable<Recipient>;
-  /** Cambió el estado público (pausa, reanudación, fin). */
+  /** Cambió el estado público (pausa, reanudación, fin o marcador). */
   onStatusChange(): void;
   /** La mesa debe cerrarse. */
   onClose(end: TableEnd): void;
@@ -68,7 +69,11 @@ export interface TableSessionDeps {
 export class TableSession {
   private readonly controller: MatchController;
   private emptyTimer: TimerHandle | null = null;
+  /** Hora a la que se cierra la mesa sin humanos (D20), o `null` si no está en pausa. */
+  private closing: number | null = null;
   private closeTimer: TimerHandle | null = null;
+  /** Último marcador avisado, para avisar solo cuando cambia. */
+  private scoreKey = '';
 
   constructor(private readonly deps: TableSessionDeps) {
     this.controller = new MatchController({
@@ -96,6 +101,17 @@ export class TableSession {
     return status === 'idle' ? 'lobby' : status;
   }
 
+  /** En pausa: hora del reloj del servidor a la que se cierra si no vuelve nadie (D20). */
+  get closesAt(): number | null {
+    return this.closing;
+  }
+
+  /** Marcador público de la partida (tantos y juegos por pareja), o `null` antes de empezar. */
+  get score(): RoomScore | null {
+    const snapshot = this.controller.snapshot();
+    return snapshot === null ? null : scoreOf(snapshot);
+  }
+
   start(): void {
     this.controller.start();
     this.deps.logger.info('partida empezada');
@@ -121,6 +137,7 @@ export class TableSession {
     if (this.controller.status === 'finished') return;
     if (this.deps.lobby.connectedHumans() === 0) {
       this.controller.pause();
+      this.closing ??= this.deps.scheduler.now() + this.deps.timing.emptyRoomMs;
       this.emptyTimer ??= this.deps.scheduler.schedule(this.deps.timing.emptyRoomMs, () => {
         this.deps.logger.info('mesa sin humanos: se cierra como abandonada');
         this.deps.onClose('abandoned');
@@ -128,6 +145,7 @@ export class TableSession {
     } else {
       this.emptyTimer?.cancel();
       this.emptyTimer = null;
+      this.closing = null;
       this.controller.resume();
     }
     this.deps.onStatusChange();
@@ -154,5 +172,15 @@ export class TableSession {
       if (events !== null) recipient.send(SERVER_MESSAGES.events, events);
       recipient.send(SERVER_MESSAGES.view, buildViewMessage(snapshot, recipient.viewer, now));
     }
+    const score = scoreOf(snapshot);
+    const key = [...score.points, ...score.games].join(',');
+    if (key !== this.scoreKey) {
+      this.scoreKey = key;
+      this.deps.onStatusChange();
+    }
   }
+}
+
+function scoreOf({ state }: MatchSnapshot): RoomScore {
+  return { points: state.scores, games: state.gamesWon };
 }

@@ -13,6 +13,7 @@ import { FloatingReaction, usePruneReactions } from '../reactions/Reactions';
 import { useRecount } from '../recount/RecountContext';
 import { actionsModel } from './actions-model';
 import { MatchOverDialog } from './moments/MatchOverDialog';
+import { WatchingBar } from './moments/PauseNotice';
 import { PlayerArea } from './PlayerArea';
 import { SeatSpot } from './SeatSpot';
 import { seatAt, type Position } from './seating';
@@ -91,9 +92,13 @@ export function TableScreen() {
     />
   );
 
+  // Quien mira ve las cartas tapadas del asiento de abajo y la barra «Estás mirando».
   const player =
     view.ownCards === null ? (
-      spot('bottom', null)
+      <>
+        {spot('bottom', null)}
+        {table.you?.role === 'spectator' && <WatchingBar />}
+      </>
     ) : (
       <PlayerArea
         key={handKey(view)}

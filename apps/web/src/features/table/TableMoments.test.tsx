@@ -119,13 +119,13 @@ describe('panel de escritorio', () => {
     expect(localStorage.getItem(SOUND_KEY)).toBe('off');
   });
 
-  it('un espectador deja de mirar y vuelve a Jugar', async () => {
+  it('un espectador deja de mirar y vuelve a Inicio', async () => {
     desktop();
     const { room, router } = await openTable({ spectator: true });
     expect(screen.queryByRole('button', { name: es.panel.leave })).toBeNull();
     await userEvent.click(screen.getByRole('button', { name: es.panel.stopWatching }));
     await waitFor(() => {
-      expect(router.state.location.pathname).toBe('/jugar/bots');
+      expect(router.state.location.pathname).toBe('/');
     });
     expect(room.left).toBe(true);
   });
@@ -237,7 +237,7 @@ describe('fin de partida', () => {
     const { room, router } = await openTable({ view: won });
     await userEvent.click(screen.getByRole('button', { name: es.matchOver.home }));
     await waitFor(() => {
-      expect(router.state.location.pathname).toBe('/jugar/bots');
+      expect(router.state.location.pathname).toBe('/');
     });
     expect(room.left).toBe(true);
   });

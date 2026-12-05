@@ -58,12 +58,19 @@ export interface PublicSeat {
   readonly connected: boolean;
 }
 
+export interface PublicWatcher {
+  readonly nickname: string;
+  readonly kind: string;
+}
+
 export interface PublicRoomState {
   readonly mode: string;
   readonly visibility: string;
   readonly status: string;
   readonly spectators: number;
   readonly seats: { map<U>(fn: (seat: PublicSeat) => U): U[] };
+  readonly watchers: { map<U>(fn: (watcher: PublicWatcher) => U): U[] };
+  readonly closesAt: number;
 }
 
 /** Cliente de prueba que guarda todo lo que recibe, en orden. */

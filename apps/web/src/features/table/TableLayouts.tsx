@@ -16,6 +16,7 @@ import { useRecount } from '../recount/RecountContext';
 import { RecountStepCard } from '../recount/RecountStepCard';
 import { HandOverBanner } from './moments/HandOverBanner';
 import { HandOverSheet } from './moments/HandOverSheet';
+import { PauseNotice } from './moments/PauseNotice';
 import { SubstituteNotice } from './moments/SubstituteNotice';
 import { SeatPlate } from './SeatSpot';
 import { sideOf, type Position } from './seating';
@@ -54,6 +55,7 @@ function SpectatorReaction() {
 export function DesktopTable(parts: TableParts) {
   const { table, seats, spot, player, ownCanto, lance, reshuffleDeck, ownSeconds } = parts;
   const handOver = table.view.phase.kind === 'handOver';
+  const paused = table.room?.status === 'paused';
   const { steps, stage, step, showAll } = useRecount();
   // Si la tarjeta del paso tenía el foco al irse, el foco se queda en el centro del tapete.
   const lanceRef = useRef<HTMLDivElement>(null);
@@ -67,8 +69,10 @@ export function DesktopTable(parts: TableParts) {
           <SpectatorReaction />
           <div className={styles.top}>{spot('top', null)}</div>
           <div ref={lanceRef} tabIndex={-1} className={styles.lance}>
-            <SubstituteNotice room={table.room} yourSeat={table.yourSeat} />
-            {handOver && step !== null ? (
+            {!paused && <SubstituteNotice room={table.room} yourSeat={table.yourSeat} />}
+            {paused ? (
+              <PauseNotice closesAt={table.room.closesAt} />
+            ) : handOver && step !== null ? (
               <RecountStepCard
                 table={table}
                 steps={steps}
@@ -105,19 +109,28 @@ export function DesktopTable(parts: TableParts) {
 export function MobileTable(parts: TableParts) {
   const { table, seats, spot, player, canto, lance, reshuffleDeck, situation, ownSeconds } = parts;
   const handOver = table.view.phase.kind === 'handOver';
+  const paused = table.room?.status === 'paused';
   return (
     <div className={styles.mobile}>
       <MobileTopBar table={table} />
       <section aria-label={es.table.felt} className={cx(styles.felt, styles.feltMobile)}>
         <SpectatorReaction />
         <div className={styles.noticeMobile}>
-          <SubstituteNotice room={table.room} yourSeat={table.yourSeat} />
+          {!paused && <SubstituteNotice room={table.room} yourSeat={table.yourSeat} />}
         </div>
         <div className={styles.top}>{spot('top', 'mobile')}</div>
         <div className={styles.left}>{spot('left', 'side')}</div>
         <div className={styles.middle}>
-          {canto !== null && <Canto side={sideOf(canto.seat, table.anchor)} text={canto.text} />}
-          <LanceInfo lance={lance} reshuffleDeck={reshuffleDeck} situation={situation} />
+          {paused ? (
+            <PauseNotice closesAt={table.room.closesAt} />
+          ) : (
+            <>
+              {canto !== null && (
+                <Canto side={sideOf(canto.seat, table.anchor)} text={canto.text} />
+              )}
+              <LanceInfo lance={lance} reshuffleDeck={reshuffleDeck} situation={situation} />
+            </>
+          )}
         </div>
         <div className={styles.right}>{spot('right', 'side')}</div>
       </section>

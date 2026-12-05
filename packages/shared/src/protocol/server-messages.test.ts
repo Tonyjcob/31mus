@@ -205,7 +205,9 @@ describe('publicRoomStateSchema', () => {
     visibility: 'public',
     status: 'playing',
     seats: [{ ...seat, kind: 'human', nickname: 'Ana', personaId: '' }, seat, seat, seat],
-    spectators: 0,
+    spectators: 1,
+    watchers: [{ nickname: 'Pepe', kind: 'guest' }],
+    closesAt: 0,
   };
 
   it('acepta el estado de una mesa y rechaza tipos de asiento, estados o mesas de 3', () => {
@@ -216,5 +218,13 @@ describe('publicRoomStateSchema', () => {
     );
     const ghost = { ...state, seats: [{ ...seat, kind: 'ghost' }, seat, seat, seat] };
     expect(publicRoomStateSchema.safeParse(ghost).success).toBe(false);
+  });
+
+  it('lleva quién mira y cuándo se cierra una mesa en pausa', () => {
+    const paused = { ...state, status: 'paused', closesAt: 1_700_000_600_000 };
+    expect(publicRoomStateSchema.parse(paused)).toEqual(paused);
+    const robot = { ...state, watchers: [{ nickname: 'Pepe', kind: 'bot' }] };
+    expect(publicRoomStateSchema.safeParse(robot).success).toBe(false);
+    expect(publicRoomStateSchema.safeParse({ ...state, closesAt: -1 }).success).toBe(false);
   });
 });

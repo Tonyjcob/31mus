@@ -47,7 +47,43 @@ describe('crear una mesa solo', () => {
     expect(JSON.parse(session.get(TABLE_SESSION_KEY) ?? '')).toEqual({
       roomId: 'sala-1',
       token: 'sala-1:token',
+      role: 'player',
+      code: null,
     });
+  });
+});
+
+describe('salas casuales', () => {
+  it('el creador de una privada guarda el código que le llega en room:you', async () => {
+    const { deps, room, session } = setup();
+    await GameClient.create(deps, IDENTITY, { mode: '2v2', visibility: 'private' });
+    room.message(SERVER_MESSAGES.you, { role: 'player', seat: null, code: 'K7M4QX' });
+    expect(JSON.parse(session.get(TABLE_SESSION_KEY) ?? '')).toMatchObject({
+      role: 'player',
+      code: 'K7M4QX',
+    });
+  });
+
+  it('quien entra a mirar con código vuelve igual si su token ya no vale', async () => {
+    const { deps, session } = setup();
+    await GameClient.join(deps, 'sala-1', IDENTITY, { role: 'spectator', code: 'K7M4QX' });
+    const matchmaker = deps.matchmaker as ReturnType<typeof fakeMatchmaker>;
+    await GameClient.resume(deps, 'sala-1', IDENTITY);
+    expect(matchmaker.calls.map((c) => c.kind)).toEqual(['joinById', 'reconnect', 'joinById']);
+    expect(matchmaker.calls[2]?.arg).toEqual({
+      roomId: 'sala-1',
+      ...IDENTITY,
+      role: 'spectator',
+      code: 'K7M4QX',
+    });
+    expect(session.get(TABLE_SESSION_KEY)).toContain('spectator');
+  });
+
+  it('se levanta del asiento', async () => {
+    const { deps, room } = setup();
+    const client = await GameClient.join(deps, 'sala-1', IDENTITY, { role: 'player', code: null });
+    client.leaveSeat();
+    expect(room.sent).toContainEqual({ type: CLIENT_MESSAGES.leaveSeat, payload: {} });
   });
 });
 

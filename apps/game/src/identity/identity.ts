@@ -1,10 +1,11 @@
 // Identidad de quien se une a una sala (ADR-0004 §3). La sala solo conoce este puerto: en H3 lo
 // implementa la identidad de desarrollo y en H6, el ticket de juego de la API.
+import type { IdentityKind } from '@31mus/shared';
 
 export interface Identity {
   readonly userId: string;
   readonly nickname: string;
-  readonly kind: 'user' | 'guest';
+  readonly kind: IdentityKind;
 }
 
 export interface IdentityVerifier {

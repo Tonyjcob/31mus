@@ -105,6 +105,7 @@ export function SeatPlate({
       state={model.state}
       mano={model.mano}
       tags={tags}
+      {...(model.subtitle === null ? {} : { subtitle: model.subtitle })}
       {...(seconds === undefined ? {} : { seconds })}
     />
   );

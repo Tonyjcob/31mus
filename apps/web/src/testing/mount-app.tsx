@@ -8,9 +8,11 @@ import { GameSession } from '../app/game-session';
 import { routes } from '../app/routes';
 import type { SoundName, SoundPlayer } from '../audio/sound';
 import type { PersonasLoader } from '../net/personas';
+import type { RoomsApi } from '../net/rooms';
 import { memoryStore } from '../net/storage';
 import { useTable } from '../store/table-store';
 import { FakeRoom, fakeMatchmaker } from './fake-room';
+import { fakeRoomsApi } from './fake-rooms';
 import { PERSONAS } from './fixtures';
 
 /**
@@ -30,6 +32,8 @@ export interface MountOptions {
   readonly joinError?: string;
   /** `GET /personas` simulado; por defecto, el catálogo de las fixtures. */
   readonly personas?: PersonasLoader;
+  /** `GET /rooms` y `POST /rooms/code` simulados; por defecto, sin salas. */
+  readonly rooms?: RoomsApi;
   /** Sonidos que se piden (por defecto se apuntan en `played`). */
   readonly sounds?: SoundPlayer;
 }
@@ -45,6 +49,7 @@ export function mount(path: string, options: MountOptions = {}) {
       useTable.getState().dispatch(event, receivedAt);
     },
     personas: options.personas ?? (() => Promise.resolve(PERSONAS)),
+    rooms: options.rooms ?? fakeRoomsApi(),
     warn: () => undefined,
   });
   const router = createMemoryRouter(routes, { initialEntries: [path] });

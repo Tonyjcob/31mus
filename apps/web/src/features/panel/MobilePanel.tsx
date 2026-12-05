@@ -91,7 +91,7 @@ function OpenPanel({
           </>
         )}
         {tab === 'chat' && <ChatTab anchor={table.anchor} />}
-        {tab === 'spectators' && <SpectatorsTab count={spectators} />}
+        {tab === 'spectators' && <SpectatorsTab watchers={table.room?.watchers ?? []} />}
       </div>
     </Sheet>
   );

@@ -17,6 +17,7 @@
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "test:integration": "turbo run test:integration",
+    "test:e2e": "turbo run test:e2e",
     "test:engine": "turbo run test --filter=@31mus/engine",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

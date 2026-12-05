@@ -15,6 +15,7 @@ export const ICON_NAMES = [
   'menu',
   'azar',
   'reaccion',
+  'candado',
 ] as const;
 export type IconName = (typeof ICON_NAMES)[number];
 
@@ -74,6 +75,13 @@ const PATHS: Record<
     ],
   },
   menu: { origin: [872, 468], d: ['M876 474h16M876 480h16M876 486h16'] },
+  candado: {
+    origin: [1000, 468],
+    d: [
+      'M1006 479h12a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-12a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2',
+      'M1008 479v-4a4 4 0 0 1 8 0v4',
+    ],
+  },
   azar: {
     origin: [912, 468],
     d: ['M917 471h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-14a2 2 0 0 1-2-2v-14a2 2 0 0 1 2-2'],

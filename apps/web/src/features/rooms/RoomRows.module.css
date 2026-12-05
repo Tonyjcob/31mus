@@ -1,0 +1,167 @@
+/* `Fila de sala` y `Fila de partida` de Penpot: bg.raised, radio 10, 14/16 de relleno. */
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+  padding: 14px var(--space-16);
+  border-radius: var(--radius-md);
+  background: var(--bg-raised);
+}
+
+.info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.name {
+  margin: 0;
+  color: var(--text-primary);
+  font: var(--type-ui-body-strong);
+  letter-spacing: var(--type-ui-body-strong-tracking);
+}
+
+.detail {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-secondary);
+  font: var(--type-ui-caption);
+  letter-spacing: var(--type-ui-caption-tracking);
+}
+
+/* Puntos de 12 px: la pareja 0 (asientos 0 y 2) y, con 6 px más de aire, la pareja 1. */
+.dots {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.dot {
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid var(--text-tertiary);
+  border-radius: 50%;
+}
+
+.dot:nth-child(3) {
+  margin-left: 6px;
+}
+
+.taken {
+  border: none;
+}
+
+.taken.nosotros {
+  background: var(--team-nosotros);
+}
+
+.taken.ellos {
+  background: var(--team-ellos);
+}
+
+.lock {
+  display: inline-flex;
+  flex: none;
+  color: var(--text-secondary);
+}
+
+/* --- Fila de partida: parejas en su color con el marcador en medio --- */
+.match {
+  gap: 20px;
+}
+
+.pairs {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  font: var(--type-ui-body-strong);
+  letter-spacing: var(--type-ui-body-strong-tracking);
+}
+
+.nosotrosText {
+  color: var(--team-nosotros);
+}
+
+.ellosText {
+  color: var(--team-ellos);
+}
+
+.score,
+.scoreMobile {
+  color: var(--text-primary);
+  font: var(--type-ui-label);
+  letter-spacing: var(--type-ui-label-tracking);
+}
+
+.scoreMobile {
+  display: none;
+}
+
+.paused {
+  color: var(--text-tertiary);
+  font: var(--type-ui-caption);
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+}
+
+.watchers {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-secondary);
+  font: var(--type-ui-caption);
+  letter-spacing: var(--type-ui-caption-tracking);
+  white-space: nowrap;
+}
+
+/* Móvil (Penpot, 390): la sala en columna; en la partida, cada pareja en su línea y debajo el
+   marcador, el candado y los espectadores. */
+@media (max-width: 1023px) {
+  .detail {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .match {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    row-gap: var(--space-8);
+  }
+
+  .pairs {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-4);
+  }
+
+  .score {
+    display: none;
+  }
+
+  .scoreMobile {
+    display: inline;
+  }
+
+  .meta {
+    grid-row: 2;
+    gap: 10px;
+  }
+
+  .match > button {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+  }
+}

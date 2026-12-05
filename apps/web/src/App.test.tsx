@@ -1,5 +1,5 @@
 import { CLIENT_MESSAGES, SERVER_MESSAGES } from '@31mus/shared';
-import { act, cleanup, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -19,35 +19,47 @@ afterEach(() => {
 });
 
 describe('rutas', () => {
-  it('la portada lleva a Jugar contra bots', () => {
+  it('la portada es Inicio', () => {
     const { router } = mount('/');
-    expect(router.state.location.pathname).toBe('/jugar/bots');
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(es.play.title);
+    expect(router.state.location.pathname).toBe('/');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(es.home.hero);
   });
 
-  it('una ruta desconocida también', () => {
-    const { router } = mount('/no-existe');
-    expect(router.state.location.pathname).toBe('/jugar/bots');
+  it('una ruta desconocida lleva a Inicio y /jugar, a Casual', () => {
+    expect(mount('/no-existe').router.state.location.pathname).toBe('/');
+    cleanup();
+    expect(mount('/jugar').router.state.location.pathname).toBe('/jugar/casual');
   });
 
-  it('una mesa que no se puede recuperar vuelve a Jugar', async () => {
+  it('una mesa que no se puede recuperar vuelve a Inicio', async () => {
     const { router } = mount('/mesa/sala-1', { joinError: 'no existe' });
     await waitFor(() => {
-      expect(router.state.location.pathname).toBe('/jugar/bots');
+      expect(router.state.location.pathname).toBe('/');
     });
   });
 });
 
 describe('navegación de escritorio', () => {
-  it('solo Jugar funciona; el resto avisa de que llega pronto', () => {
+  it('funcionan Jugar y Partidas; el resto avisa de que llega pronto', () => {
     desktop();
     mount('/jugar/bots');
     const nav = screen.getByRole('navigation', { name: es.nav.title });
-    const play = screen.getByRole('link', { name: es.nav.play });
-    expect(nav.contains(play)).toBe(true);
+    const play = within(nav).getByRole('link', { name: es.nav.play });
     expect(play.getAttribute('aria-current')).toBe('page');
-    const soon = screen.getByRole('link', { name: `${es.nav.games}. ${es.nav.soon}` });
+    const games = within(nav).getByRole('link', { name: es.nav.games });
+    expect(games.getAttribute('aria-current')).toBeNull();
+    const soon = screen.getByRole('link', { name: `${es.nav.ranking}. ${es.nav.soon}` });
     expect(soon.getAttribute('aria-disabled')).toBe('true');
+  });
+
+  it('en Inicio ninguna entrada está activa y la marca lleva a Inicio', () => {
+    desktop();
+    mount('/');
+    const nav = screen.getByRole('navigation', { name: es.nav.title });
+    for (const link of within(nav).getAllByRole('link')) {
+      expect(link.getAttribute('aria-current')).toBeNull();
+    }
+    expect(within(nav).getByRole('link', { name: es.brand }).getAttribute('href')).toBe('/');
   });
 
   it('en la mesa de móvil no hay navegación', async () => {
@@ -85,7 +97,7 @@ describe('jugar una mesa', () => {
     });
   });
 
-  it('si el servidor cierra la sala, vuelve a Jugar', async () => {
+  it('si el servidor cierra la sala, vuelve a Inicio', async () => {
     const { room, router } = mount('/jugar/bots');
     await screen.findByRole('button', { name: 'El Abuelo' });
     await userEvent.click(screen.getByRole('button', { name: es.play.start }));
@@ -96,7 +108,7 @@ describe('jugar una mesa', () => {
       room.serverLeave(4000);
     });
     await waitFor(() => {
-      expect(router.state.location.pathname).toBe('/jugar/bots');
+      expect(router.state.location.pathname).toBe('/');
     });
   });
 });

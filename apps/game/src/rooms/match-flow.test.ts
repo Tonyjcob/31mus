@@ -19,6 +19,7 @@ import {
   waitUntil,
   type TestBench,
 } from '../testing/test-server.js';
+import type { MusRoom } from './mus-room.js';
 
 const TIMING: TableTiming = {
   turnMs: 400,
@@ -55,6 +56,12 @@ describe('partida completa', () => {
     ana.autoPlay(createSeededRng(42));
     await waitUntil(() => finished(ana), 60_000, 'el fin de la partida');
     expect(ana.state.status).toBe('finished');
+    // El marcador del listado sigue a la partida (`GET /rooms`).
+    const last = ana.view()?.view;
+    expect(bench.colyseus.getRoomById<MusRoom>(ana.roomId).metadata.score).toEqual({
+      points: last?.scores,
+      games: last?.gamesWon,
+    });
     const events = ana.messages<GameEventsMessage>(SERVER_MESSAGES.events).flatMap((m) => m.events);
     expect(events.filter((e) => e.type === 'matchWon')).toHaveLength(1);
     expect(events.filter((e) => e.type === 'handStarted').length).toBeGreaterThan(1);

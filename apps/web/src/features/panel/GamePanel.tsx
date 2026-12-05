@@ -109,7 +109,7 @@ export function GamePanel({ table }: { readonly table: TableView }) {
         {tab === 'match' && !handOver && <LancesList {...table} />}
         {tab === 'match' && <History {...table} />}
         {tab === 'chat' && <ChatTab anchor={table.anchor} />}
-        {tab === 'spectators' && <SpectatorsTab count={room?.spectators ?? 0} />}
+        {tab === 'spectators' && <SpectatorsTab watchers={room?.watchers ?? []} />}
       </div>
       <footer className={styles.footer}>
         {picking && (

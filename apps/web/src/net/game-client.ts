@@ -9,19 +9,38 @@ import {
   SERVER_MESSAGE_SCHEMAS,
   chatSendSchema,
   gameActionSchema,
+  leaveSeatSchema,
   publicRoomStateSchema,
   reactionSendSchema,
   takeSeatSchema,
   type BotChoice,
+  type CreateRoomOptions,
   type DevIdentity,
   type PublicRoomState,
   type Reaction,
   type RoomErrorCode,
+  type RoomVisibility,
   type ServerMessagePayloads,
 } from '@31mus/shared';
 
 import type { MatchmakerPort, RoomPort } from './room-port';
+import {
+  PLAYER_ACCESS,
+  TABLE_SESSION_KEY,
+  readSaved,
+  writeSaved,
+  type RoomAccess,
+} from './saved-table';
 import type { KeyValueStore } from './storage';
+
+export { TABLE_SESSION_KEY, type RoomAccess } from './saved-table';
+
+/** Lo que se elige al crear una sala (CLAUDE.md §7). */
+export interface NewRoom {
+  readonly mode: CreateRoomOptions['mode'];
+  readonly visibility?: RoomVisibility;
+  readonly bots?: BotChoice;
+}
 
 export type ConnectionStatus = 'connecting' | 'open' | 'reconnecting' | 'closed';
 
@@ -50,35 +69,6 @@ export interface ClientDeps {
   readonly warn?: (message: string, detail?: unknown) => void;
 }
 
-/** Sala abierta en esta pestaña, para recuperarla al recargar (`sessionStorage`). */
-export const TABLE_SESSION_KEY = '31mus.table';
-
-interface SavedTable {
-  readonly roomId: string;
-  readonly token: string;
-}
-
-function readSaved(session: KeyValueStore): SavedTable | null {
-  const raw = session.get(TABLE_SESSION_KEY);
-  if (raw === null) return null;
-  try {
-    const value: unknown = JSON.parse(raw);
-    if (
-      typeof value === 'object' &&
-      value !== null &&
-      'roomId' in value &&
-      'token' in value &&
-      typeof value.roomId === 'string' &&
-      typeof value.token === 'string'
-    ) {
-      return { roomId: value.roomId, token: value.token };
-    }
-  } catch {
-    // Dato corrupto: como si no hubiera nada.
-  }
-  return null;
-}
-
 function isServerMessage(type: string): type is ServerMessageName {
   return Object.hasOwn(SERVER_MESSAGE_SCHEMAS, type);
 }
@@ -98,6 +88,8 @@ export class GameClient {
   private constructor(
     private readonly room: RoomPort,
     private readonly deps: ClientDeps,
+    /** Cómo se entró; el creador de una sala privada recibe el código en `room:you`. */
+    private access: RoomAccess,
   ) {
     this.now = deps.now ?? Date.now;
     this.uuid = deps.uuid ?? (() => crypto.randomUUID());
@@ -131,14 +123,27 @@ export class GameClient {
     this.emit({ type: 'connection', payload: { status: 'open' } });
   }
 
+  /** Crea una sala y entra como jugador (`solo`: contra tres bots, D22). */
+  static async create(deps: ClientDeps, identity: DevIdentity, room: NewRoom) {
+    GameClient.connecting(deps);
+    const options = { ...identity, ...room };
+    return new GameClient(await deps.matchmaker.create(options), deps, PLAYER_ACCESS);
+  }
+
   /** Crea una mesa `solo` contra tres bots (D22: personajes elegidos o sorteados). */
-  static async createSolo(deps: ClientDeps, identity: DevIdentity, bots: BotChoice = {}) {
-    deps.onEvent(
-      { type: 'connection', payload: { status: 'connecting' } },
-      (deps.now ?? Date.now)(),
-    );
-    const room = await deps.matchmaker.create({ ...identity, mode: 'solo', bots });
-    return new GameClient(room, deps);
+  static createSolo(deps: ClientDeps, identity: DevIdentity, bots: BotChoice = {}) {
+    return GameClient.create(deps, identity, { mode: 'solo', bots });
+  }
+
+  /** Entra en una sala abierta como jugador o a mirar, con el código si es privada. */
+  static async join(deps: ClientDeps, roomId: string, identity: DevIdentity, access: RoomAccess) {
+    GameClient.connecting(deps);
+    const options = {
+      ...identity,
+      role: access.role,
+      ...(access.code ? { code: access.code } : {}),
+    };
+    return new GameClient(await deps.matchmaker.joinById(roomId, options), deps, access);
   }
 
   /**
@@ -146,20 +151,24 @@ export class GameClient {
    * entrando de nuevo por `userId`, que recupera el asiento (ADR-0004 §5, D7).
    */
   static async resume(deps: ClientDeps, roomId: string, identity: DevIdentity) {
-    deps.onEvent(
-      { type: 'connection', payload: { status: 'connecting' } },
-      (deps.now ?? Date.now)(),
-    );
+    GameClient.connecting(deps);
     const saved = readSaved(deps.session);
+    const access = saved?.roomId === roomId ? saved : PLAYER_ACCESS;
     if (saved?.roomId === roomId) {
       try {
-        return new GameClient(await deps.matchmaker.reconnect(saved.token), deps);
+        return new GameClient(await deps.matchmaker.reconnect(saved.token), deps, access);
       } catch {
         deps.session.remove(TABLE_SESSION_KEY);
       }
     }
-    const room = await deps.matchmaker.joinById(roomId, { ...identity, role: 'player' });
-    return new GameClient(room, deps);
+    return GameClient.join(deps, roomId, identity, { role: access.role, code: access.code });
+  }
+
+  private static connecting(deps: ClientDeps): void {
+    deps.onEvent(
+      { type: 'connection', payload: { status: 'connecting' } },
+      (deps.now ?? Date.now)(),
+    );
   }
 
   get roomId(): string {
@@ -178,6 +187,11 @@ export class GameClient {
 
   takeSeat(seat: Seat): void {
     this.room.send(CLIENT_MESSAGES.takeSeat, takeSeatSchema.parse({ seat }));
+  }
+
+  /** Levantarse del asiento (solo en la sala de espera). */
+  leaveSeat(): void {
+    this.room.send(CLIENT_MESSAGES.leaveSeat, leaveSeatSchema.parse({}));
   }
 
   /** Devuelve `false` si el texto no es válido (vacío, largo o con caracteres prohibidos). */
@@ -208,6 +222,10 @@ export class GameClient {
       return;
     }
     const message = { type, payload: parsed.data } as ServerMessage;
+    if (message.type === SERVER_MESSAGES.you && message.payload.code !== this.access.code) {
+      this.access = { ...this.access, code: message.payload.code };
+      this.save();
+    }
     if (
       message.type === SERVER_MESSAGES.actionResult &&
       message.payload.actionId === this.pending
@@ -222,7 +240,10 @@ export class GameClient {
   }
 
   private save(): void {
-    const saved: SavedTable = { roomId: this.room.roomId, token: this.room.reconnectionToken };
-    this.deps.session.set(TABLE_SESSION_KEY, JSON.stringify(saved));
+    writeSaved(this.deps.session, {
+      roomId: this.room.roomId,
+      token: this.room.reconnectionToken,
+      ...this.access,
+    });
   }
 }

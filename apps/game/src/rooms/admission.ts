@@ -3,6 +3,7 @@
 // asiento propio durante toda la partida (D7).
 import type { Rng } from '@31mus/engine';
 import {
+  HUMANS_REQUIRED,
   MAX_SPECTATORS,
   PRIVATE_CODE_MAX_FAILS,
   type ClientRole,
@@ -12,7 +13,8 @@ import {
 import { RateLimiter } from '../infra/rate-limiter.js';
 import type { Scheduler } from '../infra/scheduler.js';
 import { codeMatches, generatePrivateCode } from '../private-code.js';
-import { HUMANS_REQUIRED, type Lobby } from '../table/lobby.js';
+import type { Lobby } from '../table/lobby.js';
+import type { CodeDirectory, CodedRoom } from './code-directory.js';
 import type { Participants } from './participants.js';
 
 export interface AdmissionDeps {
@@ -22,6 +24,9 @@ export interface AdmissionDeps {
   readonly rng: Rng;
   readonly isPrivate: boolean;
   readonly creatorUserId: string;
+  /** Dónde se apunta el código para buscar la sala por él, si el servidor lo ofrece. */
+  readonly directory: CodeDirectory | null;
+  readonly room: CodedRoom;
 }
 
 export class Admission {
@@ -30,8 +35,21 @@ export class Admission {
   private readonly failures: RateLimiter;
 
   constructor(private readonly deps: AdmissionDeps) {
-    this.code = deps.isPrivate ? generatePrivateCode(deps.rng) : null;
+    this.code = deps.isPrivate ? this.uniqueCode() : null;
+    if (this.code !== null) deps.directory?.register(this.code, deps.room);
     this.failures = new RateLimiter(PRIVATE_CODE_MAX_FAILS, deps.scheduler);
+  }
+
+  /** La sala se cierra: su código deja de encontrarse. */
+  dispose(): void {
+    if (this.code !== null) this.deps.directory?.unregister(this.code);
+  }
+
+  /** Un código que no tenga ya otra sala abierta. */
+  private uniqueCode(): string {
+    let code = generatePrivateCode(this.deps.rng);
+    while (this.deps.directory?.has(code) === true) code = generatePrivateCode(this.deps.rng);
+    return code;
   }
 
   /**

@@ -26,6 +26,8 @@ export interface SeatModel {
   readonly mano: boolean;
   /** Ya descartó en esta ronda. */
   readonly ready: boolean;
+  /** Debajo del nombre: «Desconectado» en una partida en pausa (D20), o `null`. */
+  readonly subtitle: string | null;
 }
 
 /** Desde qué asiento se mira: el propio o, si es espectador, el 0. */
@@ -50,16 +52,20 @@ export function seatModel(
   const info = room?.seats[seat];
   const { phase } = view;
   const inTurn = phase.kind !== 'handOver' && view.pendingSeats.includes(seat);
-  // Un humano desconectado: juega un bot neutro en su lugar (D7).
+  // Un humano desconectado: juega un bot neutro en su lugar (D7). En pausa no juega nadie (D20).
   const away = info?.kind === 'human' && !info.connected;
+  const paused = room?.status === 'paused';
+  let state: PlateState = inTurn ? 'turn' : 'normal';
+  if (away) state = paused ? 'normal' : 'bot';
   return {
     seat,
     name: seatName(room, seat),
     side: sideOf(seat, anchor),
     persona: info?.kind === 'bot',
-    state: away ? 'bot' : inTurn ? 'turn' : 'normal',
+    state,
     mano: view.mano === seat,
     ready: phase.kind === 'discard' && phase.done[seat],
+    subtitle: away && paused ? es.plate.disconnected : null,
   };
 }
 

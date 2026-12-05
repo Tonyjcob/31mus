@@ -1,0 +1,80 @@
+/* Asiento libre de `Sala de espera` en Penpot: borde oro discontinuo y hueco gris para el avatar. */
+.free {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  border: 1.5px dashed var(--action-primary);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-primary);
+  text-align: left;
+}
+
+button.free {
+  cursor: pointer;
+}
+
+button.free:hover {
+  background: rgb(0 0 0 / 0.12);
+}
+
+.wide {
+  height: 62px;
+  padding: 0 var(--space-8);
+}
+
+.compact {
+  gap: var(--space-8);
+  min-height: 46px;
+  margin: 0 auto;
+  padding: 6px var(--space-12) 6px 6px;
+}
+
+.side {
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  width: 84px;
+  min-height: 130px;
+  padding: var(--space-12) 6px;
+  text-align: center;
+}
+
+.hole {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 1.5px dashed var(--text-tertiary);
+  border-radius: 50%;
+}
+
+.compact .hole {
+  width: 32px;
+  height: 32px;
+}
+
+.info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.side .info {
+  flex: none;
+  gap: 6px;
+}
+
+.name {
+  font: var(--type-ui-body-strong);
+}
+
+.compact .name,
+.side .name {
+  font: var(--type-ui-label);
+}
+
+.partner {
+  font: var(--type-ui-caption);
+}

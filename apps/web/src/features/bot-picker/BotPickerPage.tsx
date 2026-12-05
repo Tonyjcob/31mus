@@ -120,7 +120,7 @@ export function BotPickerPage() {
           {list}
         </main>
         <aside aria-label={es.play.modes.bots} className={styles.panel}>
-          <ModeTabs />
+          <ModeTabs active="bots" />
           <div className={styles.panelBody}>
             {slots}
             <p className={styles.note}>{es.play.noteDesktop}</p>
@@ -136,7 +136,7 @@ export function BotPickerPage() {
       <header className={styles.topBar}>
         <p className={styles.brand}>{es.brand}</p>
       </header>
-      <ModeTabs />
+      <ModeTabs active="bots" />
       <main className={styles.content}>
         {heading}
         {slots}

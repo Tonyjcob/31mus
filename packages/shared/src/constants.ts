@@ -75,3 +75,6 @@ export const MAX_ACTION_AMOUNT = 40;
 
 /** Últimos `actionId` recordados por asiento para responder igual a un reenvío (idempotencia). */
 export const ACTION_ID_MEMORY = 32;
+
+/** Cada cuánto pide la web el listado de salas (`GET /rooms`) mientras se ve. */
+export const ROOMS_REFRESH_MS = 5_000;

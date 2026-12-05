@@ -1,0 +1,191 @@
+/* `Inicio` de Penpot: tapete de bienvenida con borde de baranda, abanico de cartas y tarjetas
+   bg.panel a la derecha (en móvil, todo en una columna). */
+.hero {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--space-24);
+  padding: 48px 56px 48px 80px;
+  border-radius: 170px;
+  background:
+    radial-gradient(60% 60% at 50% 50%, var(--felt-center), transparent), var(--felt-base);
+  box-shadow:
+    inset 0 0 0 14px var(--felt-rail),
+    var(--felt-inner);
+}
+
+.heroText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  grid-row: 1;
+}
+
+.heroTitle {
+  margin: 0;
+  color: var(--text-primary);
+  font: var(--type-display-xl);
+  letter-spacing: var(--type-display-xl-tracking);
+}
+
+.heroLine {
+  margin: 0 0 var(--space-12);
+  color: var(--text-primary);
+  font: var(--type-ui-body);
+}
+
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12);
+}
+
+/* Abanico: cuatro cartas giradas y solapadas. */
+.fan {
+  display: flex;
+  grid-row: 1;
+  grid-column: 2;
+  padding: var(--space-16) var(--space-24) var(--space-16) 0;
+}
+
+.fanCard {
+  display: block;
+  margin-left: -44px;
+  filter: drop-shadow(0 6px 10px rgb(0 0 0 / 0.35));
+}
+
+.fanCard:nth-child(1) {
+  margin-left: 0;
+  transform: rotate(-14deg) translateY(12px);
+}
+
+.fanCard:nth-child(2) {
+  transform: rotate(-5deg);
+}
+
+.fanCard:nth-child(3) {
+  transform: rotate(4deg);
+}
+
+.fanCard:nth-child(4) {
+  transform: rotate(13deg) translateY(12px);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: var(--space-20);
+  border-radius: var(--radius-lg);
+  background: var(--bg-panel);
+}
+
+.cardTitle {
+  margin: 0;
+  color: var(--text-primary);
+  font: var(--type-display-m);
+  letter-spacing: var(--type-display-m-tracking);
+}
+
+.rankedTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  margin: 0;
+  color: var(--text-primary);
+  font: var(--type-display-m);
+}
+
+.rankedIcon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  background: var(--bg-raised);
+  color: var(--text-secondary);
+}
+
+.rankedLine {
+  margin: 0;
+  color: var(--text-secondary);
+  font: var(--type-ui-body);
+}
+
+.soon {
+  align-self: flex-start;
+  margin: 0;
+  padding: var(--space-4) 10px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-raised);
+  color: var(--text-secondary);
+  font: var(--type-ui-caption);
+}
+
+.live {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  margin-top: 40px;
+}
+
+.liveHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.liveTitle {
+  margin: 0;
+  color: var(--text-primary);
+  font: var(--type-display-m);
+  letter-spacing: var(--type-display-m-tracking);
+}
+
+.seeAll {
+  color: var(--action-primary);
+  font: var(--type-ui-label);
+  text-decoration: none;
+}
+
+.seeAll:hover {
+  text-decoration: underline;
+}
+
+.seeAll:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
+}
+
+@media (max-width: 1023px) {
+  .hero {
+    grid-template-columns: 1fr;
+    gap: var(--space-16);
+    padding: 40px 28px 44px;
+    border-radius: 56px;
+  }
+
+  .fan {
+    grid-column: 1;
+    justify-content: center;
+    padding: 0 0 var(--space-8);
+  }
+
+  .heroText {
+    grid-row: 2;
+  }
+
+  .heroTitle {
+    font: var(--type-display-l);
+    font-size: 36px;
+  }
+
+  .heroActions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .live {
+    margin-top: var(--space-20);
+  }
+}
