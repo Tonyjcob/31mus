@@ -1,10 +1,13 @@
-// Sala privada (H5): uno la crea, el otro entra con el código, se sienta y empieza la partida.
+// Sala privada (DoD de H5): uno la crea, el otro entra con el código y se sienta, la partida empieza
+// sola, juegan una mano y un tercero entra a mirar con el mismo código.
 import { expect, test } from '@playwright/test';
 
 import { es } from '../src/i18n/es';
-import { felt, nickname, plate } from './table';
+import { felt, nickname, plate, playOneHand } from './table';
 
-test('dos amigos montan una sala privada y empieza la partida', async ({ browser }) => {
+test('sala privada: unirse con el código, llenarla, jugar y entrar a mirar', async ({
+  browser,
+}) => {
   // Cada página nueva va en su propio contexto: otro `localStorage`, otra identidad.
   const host = await browser.newPage();
   await host.goto('/jugar/casual');
@@ -31,4 +34,16 @@ test('dos amigos montan una sala privada y empieza la partida', async ({ browser
   await expect(felt(friend)).toBeVisible();
   await expect(plate(host, friendName)).toBeVisible();
   await expect(plate(friend, hostName)).toBeVisible();
+
+  // Con la partida en marcha, el mismo código deja entrar a mirar (CLAUDE.md §7).
+  const watcher = await browser.newPage();
+  await watcher.goto('/jugar/casual');
+  await watcher.getByLabel(es.join.title).fill(code);
+  await watcher.getByRole('button', { name: es.join.submit }).click();
+  await expect(watcher.getByText(es.spectators.watching)).toBeVisible();
+  await expect(plate(watcher, hostName)).toBeVisible();
+
+  // Los dos juegan la mano a la vez; el espectador ve llegar el fin de mano.
+  await Promise.all([playOneHand(host), playOneHand(friend)]);
+  await expect(watcher.getByText(es.table.handOver).first()).toBeVisible();
 });
