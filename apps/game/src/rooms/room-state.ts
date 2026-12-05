@@ -76,6 +76,9 @@ export function writePublicState(
   });
   const same =
     state.watchers.length === watchers.length &&
-    watchers.every((w, i) => state.watchers[i]?.nickname === w.nickname);
+    watchers.every((w, i) => {
+      const current = state.watchers[i];
+      return current?.nickname === w.nickname && current.kind === w.kind;
+    });
   if (!same) state.watchers = new ArraySchema(...watchers.map((w) => new SpectatorState(w)));
 }
