@@ -20,7 +20,7 @@
     "@31mus/engine": "workspace:*",
     "@31mus/shared": "workspace:*",
     "@colyseus/core": "0.18.29",
-    "@colyseus/schema": "5.0.50",
+    "@colyseus/schema": "5.0.52",
     "@colyseus/ws-transport": "0.18.5",
     "pino": "10.4.0"
   },
